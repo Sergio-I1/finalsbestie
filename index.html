@@ -96,9 +96,9 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 .calnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
 .calnav b{font:700 16px Lexend,sans-serif;text-align:center}
 .calnav button{width:46px;padding:0;font-size:22px}
-.calwrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--solid);scroll-snap-type:x proximity}
+.calwrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--solid)}
 .cal{display:grid;min-width:100%}
-.cal .hd{position:sticky;top:0;padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);border-left:1px solid var(--line);background:var(--solid);scroll-snap-align:start}
+.cal .hd{position:sticky;top:0;padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);border-left:1px solid var(--line);background:var(--solid)}
 .cal .hd small{display:block;font-size:12px;color:var(--soft);font-weight:600}
 .cal .hd span{font:700 20px Lexend,sans-serif}
 .cal .hd.today span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--onBtn)}
@@ -139,7 +139,7 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 <body>
 <div class="wrap">
 <header class="top"><h1>Finals <span class="sw">Bestie</span></h1>
-<p class="lead">Know what you need on your final, and get every syllabus date on your calendar.</p></header>
+<p class="lead">Know what you need on your final, and see your whole finals week.</p></header>
 
 <!-- ================= GRADE ================= -->
 <div class="view" id="viewGrade">
@@ -385,6 +385,7 @@ const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const monday=s=>{const d=pd(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return fd(d)};
 const needFor=id=>{const g=S.grades[id];const cur=g&&current(g);if(!cur)return null;const n=need(num(g.custom)??S.cuts[g.goal],cur);return n<=0?0:r1(n)};
 const finals=()=>S.classes.filter(c=>c.date);
+const span=(a,b)=>{const A=niceT(a),B=niceT(b);return A.slice(-2)===B.slice(-2)?A.slice(0,-3).replace(':00','')+'–'+B.replace(':00',''):A.replace(':00','')+' – '+B.replace(':00','')};
 let wk=null;
 
 function renderFinals(){
@@ -430,7 +431,7 @@ function renderCal(){
  const timed=F.filter(c=>c.start);
  let h0=8,h1=18;timed.forEach(c=>{h0=Math.min(h0,Math.floor(toMin(c.start)/60));h1=Math.max(h1,Math.ceil(toMin(c.end||addMin(c.start,150))/60))});
  const H=52,tot=(h1-h0)*H,today=fd(new Date());
- let g=`<div class="cal" style="grid-template-columns:50px repeat(${days.length},minmax(120px,1fr))"><div class="corner"></div>`;
+ let g=`<div class="cal" style="grid-template-columns:50px repeat(${days.length},minmax(${innerWidth<600?108:120}px,1fr))"><div class="corner"></div>`;
  g+=days.map(d=>{const D=pd(d);return`<div class="hd${d===today?' today':''}"><small>${D.toLocaleDateString('en-US',{weekday:'short'})}</small><span>${D.getDate()}</span></div>`}).join('');
  g+=`<div class="gut" style="height:${tot}px">${Array.from({length:h1-h0},(_,k)=>k?`<div style="top:${k*H}px">${niceT(String(h0+k).padStart(2,'0')+':00').replace(':00','')}</div>`:'').join('')}</div>`;
  const lines=`background:repeating-linear-gradient(to bottom,transparent 0,transparent ${H-1}px,var(--line) ${H-1}px,var(--line) ${H}px);height:${tot}px`;
@@ -441,7 +442,7 @@ function renderCal(){
    const s=c.start?toMin(c.start):h0*60,e=c.start?toMin(c.end||addMin(c.start,150)):s+60;
    const top=(s-h0*60)/60*H,ht=Math.max(28,(e-s)/60*H-3);
    const n=needFor(c.id);const w=list.length>1?`left:${4+k*(100/list.length)}%;right:auto;width:calc(${100/list.length}% - 6px);`:'';
-   g+=`<div class="blk" style="--c:${clsColor(c.id)};top:${top+1}px;height:${ht}px;${w}"><b>${esc(shortName(c.name)||'Final')}</b>${c.start?`${esc(niceT(c.start))}–${esc(niceT(c.end||addMin(c.start,150)))}`:'Time not set'}${ht>70&&c.loc?`<br>${esc(c.loc)}`:''}${n!=null&&ht>56?`<br><span class="need">Need ${n}%</span>`:''}</div>`;
+   g+=`<div class="blk" style="--c:${clsColor(c.id)};top:${top+1}px;height:${ht}px;${w}"><b>${esc(shortName(c.name)||'Final')}</b>${c.start?esc(span(c.start,c.end||addMin(c.start,150))):'Time not set'}${ht>70&&c.loc?`<br>${esc(c.loc)}`:''}${n!=null&&ht>56?`<br><span class="need">Need ${n}%</span>`:''}</div>`;
   });
   g+='</div>';
  }
