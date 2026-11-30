@@ -5,7 +5,7 @@
 Finals Bestie is a free web app for college students. It does two things:
 
 1. **What do I need on my final?** Pick the grade you want (A, B, C, D, or any %). Then type your current grade from Canvas and how much the final is worth. It tells you the exact score you need, and shows what you'd need for every letter grade. If your syllabus breaks the grade into parts (homework 20%, exams 40%, final 30%...), you can enter each part instead. Paste the grading section of your syllabus and it finds the weights for you.
-2. **Finals week calendar.** Add each final (or drop in a syllabus or a photo of it, and it finds the date, time and room). It shows your finals in an Outlook-style week view: times down the left side, and each exam box as tall as the exam is long, with the score you need on it. Then export to:
+2. **Finals week calendar.** Tell it how many classes you're taking, then drop each class's syllabus into its own slot (or add each final by hand). It finds the date, time and room. It shows your finals in an Outlook-style week view: times down the left side, and each exam box as tall as the exam is long, with the score you need on it. Then export to:
    - a `.ics` file (works with Google Calendar, Outlook and Apple Calendar)
    - Google Calendar or Outlook links
    - a PDF of your finals and what you need on each one
@@ -34,12 +34,23 @@ Five looks, picked on the **Style** tab: Midnight (dark blue), Blush (light pink
 
 ## Put it on your phone
 
-- **Right now, free:** open the site in Safari → Share → **Add to Home Screen**. It opens full-screen like an app, with its own icon.
-- **Apple App Store:** this repo is set up for [Capacitor](https://capacitorjs.com), which wraps the web app in a real iOS app. You need a Mac with Xcode and an Apple Developer account.
-  1. `npm install`
-  2. `npm run ios:add` (first time only; after changes use `npm run ios:sync`)
-  3. `npm run ios:open`, which opens Xcode. Pick your team, set the app icon from `icon-1024.png`, then Product → Archive → Distribute to App Store Connect.
-  4. In App Store Connect, add screenshots, a description and a privacy note ("Data not collected"), then submit for review.
+- **Right now, free:** open the site in Safari → Share → **Add to Home Screen**.
+- **iPhone app (TestFlight → App Store):** the `ios/` folder is a real iOS app (Capacitor 8, Swift Package Manager). GitHub Actions builds it on a **macOS 26** runner with the **newest stable Xcode** and uploads it to TestFlight, so no Mac is needed. Apple has required Xcode 26 / the iOS 26 SDK for uploads since April 28, 2026.
+
+### One-time setup (about 10 minutes)
+1. **Register the app ID:** [developer.apple.com → Identifiers](https://developer.apple.com/account/resources/identifiers/list) → **+** → App IDs → App → Bundle ID (explicit): `io.github.sergioi1.finalsbestie`, description "Finals Bestie".
+2. **Create the app:** [App Store Connect → Apps](https://appstoreconnect.apple.com/apps) → **+** → New App → iOS, name **Finals Bestie**, pick that bundle ID, SKU `finalsbestie`.
+3. **Make an API key:** App Store Connect → Users and Access → Integrations → App Store Connect API → **+**, role **Admin** (so it can make the signing certificate). Download the `.p8` file (you only get one chance) and note the **Key ID** and **Issuer ID**.
+4. **Add 4 secrets to this repo:** GitHub → Settings → Secrets and variables → Actions → New repository secret:
+   - `APPLE_TEAM_ID`: your Team ID (developer.apple.com → Membership details)
+   - `ASC_KEY_ID`: the Key ID
+   - `ASC_ISSUER_ID`: the Issuer ID
+   - `ASC_KEY_P8`: open the `.p8` file in a text editor and paste all of it
+5. **Build:** GitHub → Actions → **TestFlight** → Run workflow. After that, every push to `main` that changes the app makes a new build.
+6. **Test it:** when the build finishes processing, App Store Connect → your app → TestFlight → add yourself to an internal testing group, then install it with the TestFlight app on your iPhone.
+
+### Building on a Mac instead
+`npm install`, `npm run ios:sync`, `npm run ios:open`, then in Xcode pick your team and use Product → Archive.
 
 ## Run it
 

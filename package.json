@@ -5,15 +5,16 @@
   "description": "Finals Bestie: what you need on your final + syllabus dates on your calendar",
   "scripts": {
     "build": "rm -rf www && mkdir -p www && cp index.html manifest.webmanifest icon-180.png icon-512.png icon-1024.png www/",
-    "ios:add": "npm run build && npx cap add ios",
     "ios:sync": "npm run build && npx cap sync ios",
     "ios:open": "npx cap open ios"
   },
   "dependencies": {
-    "@capacitor/core": "^6.1.2",
-    "@capacitor/ios": "^6.1.2"
+    "@capacitor/core": "~8.3.7",
+    "@capacitor/ios": "~8.3.7",
+    "@capacitor/share": "~8.0.3",
+    "@capacitor/filesystem": "~8.1.6"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.1.2"
+    "@capacitor/cli": "~8.3.7"
   }
 }

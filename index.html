@@ -138,6 +138,19 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 .drop.mini svg{width:26px;height:26px;stroke:var(--btn);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .drop.mini strong{display:inline;font:700 16px Lexend,sans-serif}
 #calCard.on{outline:3px dashed var(--hl);outline-offset:-6px}
+.nums{display:flex;flex-wrap:wrap;gap:8px}
+.nums button{width:54px;height:54px;padding:0;border-radius:16px;font:800 20px Lexend,sans-serif}
+.nums button:hover{background:var(--btn);color:var(--onBtn)}
+.slot{border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:12px;background:var(--field);display:grid;gap:8px;margin-bottom:10px}
+.shead{display:flex;gap:8px;align-items:center}.shead input{flex:1 1 auto;font-weight:600}
+.sum{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:15px}
+.sum b{font:700 13px Lexend,sans-serif;padding:2px 8px;border-radius:999px;background:var(--c);color:#fff}
+.sdrop{display:flex;gap:10px;align-items:center;justify-content:center;padding:12px;border-radius:14px;text-align:left}
+.sdrop svg{width:24px;height:24px;stroke:var(--btn);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sdrop strong{display:inline;font:700 15px Lexend,sans-serif}
+.slot .acts{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:center}
+.sf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.sf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* themes */
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .skin{display:grid;gap:10px;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--base);color:var(--ink);text-align:left;min-height:0;position:relative;overflow:hidden;isolation:isolate}
@@ -225,6 +238,18 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 
 <!-- ================= FINALS CALENDAR ================= -->
 <div class="view" id="viewCal" hidden>
+<section class="card" id="classCard">
+<h2>Your <span class="sw">classes</span></h2>
+<div id="setup">
+<p class="ask" style="font-size:22px;margin:6px 0 12px">How many classes are you taking this semester?</p>
+<div class="nums" id="howMany"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button></div>
+</div>
+<div id="finList"></div>
+<p class="status" id="status3" role="status"></p>
+<button class="link" id="addFin">+ Add a class</button>
+<input type="file" id="file3" accept=".pdf,.txt,.md,image/*" hidden>
+</section>
+
 <section class="card" id="calCard">
 <h2>Finals <span class="sw">week</span></h2>
 <p class="hint" id="calHint"></p>
@@ -236,10 +261,6 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 <p class="status" id="status2" role="status"></p>
 <div class="calnav"><button id="wkPrev" aria-label="Previous week">‹</button><b id="wkLabel"></b><button id="wkNext" aria-label="Next week">›</button></div>
 <div class="calwrap" id="calwrap"></div>
-<details class="edit"><summary>Edit final dates and times</summary>
-<div id="finList"></div>
-<button class="link" id="addFin" style="margin-top:8px">+ Add a final</button>
-</details>
 </section>
 <section class="card">
 <h2>Send it</h2>
@@ -456,29 +477,40 @@ const finals=()=>S.classes.filter(c=>c.date);
 const span=(a,b)=>{const A=niceT(a),B=niceT(b);return A.slice(-2)===B.slice(-2)?A.slice(0,-3).replace(':00','')+'–'+B.replace(':00',''):A.replace(':00','')+' – '+B.replace(':00','')};
 let wk=null;
 
+const openSlots=new Set();let pendingSlot=null;
 function renderFinals(){
- $('finList').innerHTML=S.classes.map(c=>`<div class="fin" data-id="${c.id}">
- <label class="nm"><span><i class="dot" style="background:${clsColor(c.id)}"></i>Class</span><input data-k="name" value="${esc(c.name)}" placeholder="EE 3420 Signals"></label>
- <label class="dt">Final date<input type="date" data-k="date" value="${esc(c.date)}"></label>
- <label>Starts<input type="time" data-k="start" value="${esc(c.start)}"></label>
- <label>Ends<input type="time" data-k="end" value="${esc(c.end)}"></label>
- <label class="lc">Room<input data-k="loc" value="${esc(c.loc)}" placeholder="RFM 3220"></label>
- <button class="x" data-del aria-label="Remove">×</button></div>`).join('')||'<p class="empty">No finals yet.</p>';
+ $('setup').hidden=S.classes.length>0;$('addFin').hidden=!S.classes.length;
+ $('finList').innerHTML=S.classes.map((c,i)=>{const open=openSlots.has(c.id);
+  return`<div class="slot" data-id="${c.id}" style="--c:${clsColor(c.id)}">
+  <div class="shead"><input data-k="name" value="${esc(c.name)}" placeholder="Class ${i+1} name (EE 3420…)" aria-label="Class name"><button class="x" data-del aria-label="Remove class">×</button></div>
+  ${c.date&&!open?`<div class="sum"><b>Final</b>${esc(nice(c.date))}${c.start?' · '+esc(span(c.start,c.end||addMin(c.start,150))):''}${c.loc?' · '+esc(c.loc):''}<button class="link" data-edit>Edit</button></div>`:''}
+  ${!c.date?`<div class="drop sdrop" data-sdrop tabindex="0" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><span><strong>Drop syllabus</strong> to get the final</span></div><div class="acts"><button class="link" data-edit>${open?'Hide':'Or type the final in'}</button></div>`:''}
+  ${open?`<div class="sf"><label>Final date<input type="date" data-k="date" value="${esc(c.date)}"></label><label>Starts<input type="time" data-k="start" value="${esc(c.start)}"></label><label>Ends<input type="time" data-k="end" value="${esc(c.end)}"></label><label>Room<input data-k="loc" value="${esc(c.loc)}" placeholder="RFM 3220"></label></div>${c.date?'<div class="acts"><button class="link" data-edit>Done</button><button class="link" data-pick>Drop a different syllabus</button></div>':''}`:''}
+  </div>`}).join('');
  wk=null;renderCal();
 }
+$('howMany').addEventListener('click',e=>{const n=Number(e.target.dataset?.n);if(!n)return;
+ for(let i=0;i<n;i++)S.classes.push({id:uid(),name:'',date:'',start:'',end:'',loc:''});save();renderFinals();renderGrade()});
 $('finList').addEventListener('change',e=>{
- const row=e.target.closest('.fin');if(!row||!e.target.dataset.k)return;const c=S.classes.find(x=>x.id===row.dataset.id);
+ const row=e.target.closest('.slot');if(!row||!e.target.dataset.k)return;const c=S.classes.find(x=>x.id===row.dataset.id);
  c[e.target.dataset.k]=e.target.value;
  if(e.target.dataset.k==='start'&&c.start&&(!c.end||c.end<=c.start)){c.end=addMin(c.start,150);row.querySelector('[data-k=end]').value=c.end}
- if(e.target.dataset.k==='date')wk=null;
- save();if(e.target.dataset.k==='name')renderFinals();else renderCal();
+ if(e.target.dataset.k==='date')wk=c.date?monday(c.date):null;
+ save();if(e.target.dataset.k==='name')renderGrade();renderCal();
 });
 $('finList').addEventListener('click',e=>{
- if(!e.target.hasAttribute('data-del'))return;const id=e.target.closest('.fin').dataset.id;
- S.classes=S.classes.filter(c=>c.id!==id);delete S.grades[id];save();renderFinals();
+ const row=e.target.closest('.slot');if(!row)return;const id=row.dataset.id;
+ if(e.target.hasAttribute('data-del')){S.classes=S.classes.filter(c=>c.id!==id);delete S.grades[id];openSlots.delete(id);save();renderFinals();renderGrade();return}
+ if(e.target.hasAttribute('data-edit')){openSlots.has(id)?openSlots.delete(id):openSlots.add(id);renderFinals();return}
+ if(e.target.closest('[data-sdrop]')||e.target.hasAttribute('data-pick')){pendingSlot=id;$('file3').click()}
 });
-$('addFin').onclick=()=>{S.classes.push({id:uid(),name:'',date:'',start:'',end:'',loc:''});save();renderFinals();
- const rows=document.querySelectorAll('#finList .fin input[data-k=name]');rows[rows.length-1]?.focus()};
+$('finList').addEventListener('keydown',e=>{const d=e.target.closest('[data-sdrop]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pendingSlot=d.closest('.slot').dataset.id;$('file3').click()}});
+['dragover','dragenter'].forEach(ev=>$('finList').addEventListener(ev,e=>{const s=e.target.closest('.slot');if(s){e.preventDefault();e.stopPropagation();s.querySelector('[data-sdrop]')?.classList.add('on')}}));
+$('finList').addEventListener('dragleave',e=>{const s=e.target.closest('.slot');if(s&&!s.contains(e.relatedTarget))s.querySelector('[data-sdrop]')?.classList.remove('on')});
+$('finList').addEventListener('drop',e=>{const s=e.target.closest('.slot');if(!s)return;e.preventDefault();e.stopPropagation();const d=s.querySelector('[data-sdrop]');d?.classList.remove('on');statusId='status3';openSlots.delete(s.dataset.id);handleFiles([...e.dataTransfer.files].slice(0,1),d,s.dataset.id)});
+$('file3').onchange=e=>{const id=pendingSlot;statusId='status3';openSlots.delete(id);handleFiles([...e.target.files].slice(0,1),document.querySelector(`.slot[data-id="${id}"] [data-sdrop]`),id);e.target.value=''};
+$('addFin').onclick=()=>{S.classes.push({id:uid(),name:'',date:'',start:'',end:'',loc:''});save();renderFinals();renderGrade();
+ const rows=document.querySelectorAll('#finList .slot input[data-k=name]');rows[rows.length-1]?.focus()};
 
 function renderCal(){
  const F=finals();
@@ -514,7 +546,7 @@ function renderCal(){
  }
  $('calwrap').innerHTML=g+'</div>';
  const busy=inWeek.length;
- $('calHint').textContent=F.length?`${busy} final${busy===1?'':'s'} this week.${all.length>1?' Use the arrows for other weeks.':''}`:'Drop a syllabus on “My final” and your finals show up here.';
+ $('calHint').textContent=F.length?`${busy} final${busy===1?'':'s'} this week.${all.length>1?' Use the arrows for other weeks.':''}`:'Drop a syllabus into a class above and its final shows up here.';
  const firstDay=inWeek.map(c=>c.date).sort()[0];const wrap=$('calwrap');wrap.scrollLeft=0;
  if(firstDay){const k=days.indexOf(firstDay);const col=wrap.querySelectorAll('.hd')[k];if(col&&k>0)requestAnimationFrame(()=>{wrap.scrollLeft=col.offsetLeft-56})}
 }
@@ -555,17 +587,17 @@ async function fileText(f){
  if(f.type.startsWith('image/'))return'';
  return f.text();
 }
-async function handleFiles(files,box=drop){
- if(!files.length)return;box.classList.add('busy');const done=[];
+async function handleFiles(files,box=drop,cls=null){
+ if(!files.length)return;box?.classList.add('busy');const done=[];
  for(const f of files){
   try{
    status(`Reading ${f.name}…`);
    const text=await fileText(f),image=f.type.startsWith('image/')?f:null;
    if(!text.trim()&&!image){done.push(`${f.name}: no text inside (it may be a scan). Try a photo of it.`);continue}
-   done.push(await readOne({text,image,label:f.name}));
+   done.push(await readOne({text,image,label:f.name,cls}));
   }catch(err){done.push(`${f.name}: ${err.message||err}`)}
  }
- box.classList.remove('busy');const bad=done.some(d=>/couldn|no text|wrong|load/i.test(d));status(done.join(' · ')+(done.some(d=>d.startsWith('✓'))?(statusId==='status2'?' It’s on the calendar below.':' Now add your grade now below.'):''),bad&&!done.some(d=>d.startsWith('✓')));
+ box?.classList.remove('busy');const bad=done.some(d=>/couldn|no text|wrong|load/i.test(d));status(done.join(' · ')+(done.some(d=>d.startsWith('✓'))?(statusId!=='status'?' It’s on the calendar below.':' Now add your grade now below.'):''),bad&&!done.some(d=>d.startsWith('✓')));
 }
 const to24=(h,m,ap)=>{h=Number(h);m=Number(m||0);ap=(ap||'').toLowerCase().replace(/\./g,'');if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`};
 const MONS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -612,7 +644,7 @@ async function askJSON(prompt,opts={}){
  catch(e){if(e&&e.code)throw e;const r=await sample(prompt,{modelTier:'quick',...opts});return JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0])}
 }
 /* reads one syllabus: Claude when the app runs inside Claude, otherwise the free on-phone reader */
-async function readOne({text='',image=null,label}){
+async function readOne({text='',image=null,label,cls=null}){
  let course='',f=null,parts=[],cuts=null,how='';
  if(sample){
   try{
@@ -633,7 +665,7 @@ ${text?'TEXT:\n'+text.slice(0,60000):'It is in the attached image.'}`,opts);
   course=(text.match(/\b[A-Z]{2,4}\s?\d{4}\b[^\n]{0,40}/)||[''])[0].trim();f=findFinal(text);parts=parseWeights(text);
  }
  if(!f&&!parts.length)return`${label}: couldn’t find the final or grade weights. Add the class by hand.`;
- const c=targetClass(course);
+ const c=cls?S.classes.find(x=>x.id===cls)||targetClass(course):targetClass(course);if(!c.name&&course)c.name=String(course).slice(0,60);
  if(f){c.date=f.date;if(f.start){c.start=f.start;c.end=f.end||addMin(f.start,150)}if(f.loc)c.loc=f.loc;wk=monday(f.date)}
  if(cuts)for(const l of LET){const v=num(cuts[l]);if(v!=null)S.cuts[l]=v}
  setWeights(c,parts);S.gCls=c.id;save();renderGrade();renderFinals();
@@ -670,7 +702,14 @@ function buildIcs(){
  L.push('END:VCALENDAR');return L.map(fold).join('\r\n');
 }
 const sendStatus=(m,err)=>{$('sendStatus').textContent=m;$('sendStatus').className='status'+(err?' err':'')};
+const isNative=()=>!!window.Capacitor?.isNativePlatform?.();
 async function saveFile(name,blob){
+ if(isNative()){ // iPhone app: write to a temp file, then open the share sheet (Save to Files, AirDrop, Calendar…)
+  const {Filesystem,Share}=Capacitor.Plugins;
+  const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+  const {uri}=await Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});
+  await Share.share({title:name,files:[uri]});return;
+ }
  if(downloads)return downloads.save({filename:name,data:blob});
  if(window.claude)throw new Error('no downloads');
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
