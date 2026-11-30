@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finals Bestie</title>
+<meta name="description" content="Find out what you need on your final, and put your syllabus dates on your calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friend who is good at math; plain words, a little warm.
+   IDEA: a printed planner page with a highlighter.
+   PICTURE: the big "you need X%" number with a bar for each letter grade; the semester strip on the calendar tab.
+   COLOUR and TYPE: paper white, pencil ink, highlighter yellow, red for hard; Archivo + Inter.
+   LAYOUT: two tabs; one column of cards; result beside inputs on wide screens. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#17181a,#eceae4);--soft:light-dark(#5d6066,#a3a5aa);--line:light-dark(#e2dfd6,#30333a);--hi:#ffe14d;--hiInk:#17181a;--red:light-dark(#d23b2a,#ff6b5a);--blue:light-dark(#2f5bd3,#7aa0ff);--green:light-dark(#2d8a4e,#5fd08a);--violet:light-dark(#7a4ad8,#b294ff);--gray:light-dark(#8b8e94,#80838a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 80px}
+h1{font:800 clamp(34px,6vw,52px)/1.05 Archivo,sans-serif;margin:0 0 6px;text-wrap:balance}
+h1 mark{background:linear-gradient(transparent 55%,var(--hi) 55%);color:inherit;padding:0 2px}
+.lead{color:var(--soft);margin:0 0 18px;max-width:62ch}
+.tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 14px;min-height:44px;font-weight:600;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--hi)}
+.view[hidden]{display:none}
+h2{font:700 20px/1.2 Archivo,sans-serif;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+h2 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);margin:0 0 16px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--soft)}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:100px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button.hl{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+button.x{border:0;background:none;min-width:44px;padding:0;color:var(--soft);font-size:20px}
+button:disabled{opacity:.5;cursor:wait}
+.small{font-size:13px;color:var(--soft)}
+.status{font-size:14px;margin:10px 0 0;min-height:1.4em}.status.err{color:var(--red)}
+/* bestie */
+.ask{font:800 clamp(24px,4vw,32px)/1.15 Archivo,sans-serif;margin:0 0 14px;text-wrap:balance}
+.letters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.letters button{min-width:64px;font:800 22px Archivo,sans-serif}
+.letters button[aria-pressed=true]{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.result{background:var(--ink);color:var(--bg);border-radius:14px;padding:clamp(18px,3vw,28px);position:sticky;top:12px}
+.result .big{font:800 clamp(56px,10vw,88px)/1 Archivo,sans-serif;margin:6px 0;font-variant-numeric:tabular-nums}
+.result .big.ok{color:var(--hi)}
+.result p{margin:0 0 10px}
+.result .say{font-size:17px}
+.bars{display:grid;gap:8px;margin-top:16px}
+.bar{display:grid;grid-template-columns:28px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:14px;border-radius:7px;background:color-mix(in srgb,var(--bg) 22%,transparent);overflow:hidden}
+.bar .fl{height:100%;border-radius:7px;background:var(--hi)}
+.bar .fl.no{background:var(--red)}
+.bar b{font:800 16px Archivo,sans-serif}.bar span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mode{display:flex;gap:6px;margin:0 0 12px}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.6fr) minmax(0,.7fr) 44px;gap:8px;align-items:end;padding:6px 0}
+.cat.fin input:first-child{font-weight:700}
+.cuts{display:flex;flex-wrap:wrap;gap:8px}.cuts label{width:72px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+/* calendar */
+.days{display:flex;gap:4px}.days label{display:block}
+.days input{display:none}.days span{display:grid;place-items:center;width:40px;height:44px;border:1px solid var(--line);border-radius:9px;font-weight:600;color:var(--ink);cursor:pointer}
+.days input:checked+span{background:var(--hi);border-color:var(--hi);color:var(--hiInk)}
+.cls{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,.7fr) minmax(0,.7fr) minmax(0,1fr) 44px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;transition:background .15s}
+.drop.on{background:color-mix(in srgb,var(--hi) 30%,transparent);border-color:var(--hi)}
+.drop strong{display:block;font:700 18px Archivo,sans-serif}
+.fig{position:relative;min-height:120px;margin:4px 0 14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-bottom:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.item{display:grid;grid-template-columns:150px 110px minmax(0,1fr) 130px 150px 44px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.item .pip{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.wk{font:700 13px Archivo,sans-serif;color:var(--soft);margin:16px 0 2px}
+.empty{color:var(--soft);font-size:15px;padding:12px 0}
+.send{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.opt h3{margin:0;font:700 16px Archivo,sans-serif}.opt p{margin:0;font-size:14px;color:var(--soft)}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 14px}
+.toggles label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);font-weight:500}
+.toggles input{width:20px;height:20px;min-height:0}
+.links{display:none;margin-top:12px}.links.on{display:block}
+.links a{color:var(--blue);font-size:14px}.links li{margin:4px 0}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:12px;max-height:220px}
+@media(max-width:760px){
+ .grid2{grid-template-columns:minmax(0,1fr)}.result{position:static}
+ .cls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.cls .nm{grid-column:1/3}.cls .dy{grid-column:1/-1}.cls .lc{grid-column:1/3}
+ .item{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;padding:12px 0}.item .ti{grid-column:1/-1;order:-1}
+ .cat{grid-template-columns:minmax(0,1fr) 70px 80px 44px}
+}
+@media(prefers-reduced-motion:reduce){.drop{transition:none}.bar .fl{transition:none}}
+.bar .fl{transition:width .4s ease}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Finals <mark>Bestie</mark></h1>
+<p class="lead">Find out what you need on your final, and put every date from your syllabus on your calendar.</p>
+<nav class="tabs"><a href="#grade" id="tabGrade">What do I need?</a><a href="#calendar" id="tabCal">Syllabus → calendar</a></nav>
+
+<!-- ================= GRADE ================= -->
+<div class="view" id="viewGrade">
+<section class="card">
+<label style="max-width:420px;margin-bottom:14px">Class<select id="gClass"></select></label>
+<p class="ask">What grade are you shooting for, bestie?</p>
+<div class="letters" id="letters"></div>
+<div class="grid2">
+<div>
+<div class="mode"><button id="mSimple" aria-pressed="true">Quick</button><button id="mDetail" aria-pressed="false">By category</button></div>
+<div id="simpleBox">
+<div class="row">
+<label style="flex:1 1 160px">Your grade right now (%)<input id="gNow" inputmode="decimal" placeholder="86.4"></label>
+<label style="flex:1 1 160px">Final is worth (%)<input id="gFinal" inputmode="decimal" placeholder="25"></label>
+</div>
+<p class="small" style="margin-top:8px">Your current grade is on Canvas under Grades. The final's weight is in your syllabus.</p>
+</div>
+<div id="detailBox" hidden>
+<p class="hint">Each part of your grade, its weight, and your average in it so far. Leave an average blank if nothing's graded yet.</p>
+<div class="cat small" style="padding:0"><span>Part</span><span>Weight %</span><span>Your avg %</span><span></span></div>
+<div id="cats"></div>
+<button id="addCat" style="margin-top:8px">+ Add a part</button>
+<p class="small" id="wSum"></p>
+<details style="margin-top:8px"><summary>Fill these in from my syllabus</summary>
+<textarea id="gPaste" placeholder="Homework 15%&#10;Labs 15%&#10;Exams (2) 40%&#10;Final Exam 30%"></textarea>
+<div class="row" style="margin-top:8px"><button id="gFind">Find the weights</button><button class="main" id="gAI" hidden>Read it with Claude</button></div>
+<p class="status" id="gStatus"></p>
+</details>
+</div>
+<details style="margin-top:14px"><summary>Grade cutoffs</summary>
+<div class="cuts" id="cuts"></div><p class="small">Change these if your class curves or uses different cutoffs.</p></details>
+</div>
+<div class="result" aria-live="polite">
+<p id="rHead">On your final you need</p>
+<div class="big" id="rBig">–</div>
+<p class="say" id="rSay">Type your grade and how much the final is worth.</p>
+<p class="small" id="rWhen" style="color:inherit;opacity:.8"></p>
+<div class="bars" id="bars"></div>
+</div>
+</div>
+</section>
+<p class="small">The math: needed = (goal − current × (1 − final weight)) ÷ final weight. Some classes have extra rules (final replaces lowest exam, must pass the final). Check your syllabus.</p>
+</div>
+
+<!-- ================= CALENDAR ================= -->
+<div class="view" id="viewCal" hidden>
+<section class="card">
+<h2><b>1</b>Your semester</h2>
+<p class="hint">Example dates are filled in. Check them against your school's academic calendar.</p>
+<div class="row">
+<label style="flex:1 1 160px">Semester<input id="semName" placeholder="Spring 2027"></label>
+<label style="flex:1 1 140px">First class day<input type="date" id="semStart"></label>
+<label style="flex:1 1 140px">Last class day<input type="date" id="semEnd"></label>
+<label style="flex:1 1 170px">Time zone<select id="tz"><option>America/Chicago</option><option>America/New_York</option><option>America/Denver</option><option>America/Los_Angeles</option></select></label>
+</div>
+<div class="row" style="margin-top:10px">
+<label style="flex:1 1 140px">Break starts (no classes)<input type="date" id="brkStart"></label>
+<label style="flex:1 1 140px">Break ends<input type="date" id="brkEnd"></label>
+</div>
+</section>
+
+<section class="card">
+<h2><b>2</b>Your classes</h2>
+<p class="hint">When each class meets. These become repeating events every week until the last class day.</p>
+<div id="classList"></div>
+<button id="addClass" style="margin-top:12px">+ Add a class</button>
+</section>
+
+<section class="card">
+<h2><b>3</b>Drop your syllabus</h2>
+<p class="hint">PDF, text file, or a photo of the schedule page. Or paste the text below.</p>
+<label class="small" style="margin-bottom:10px">Which class is this syllabus for?<select id="sylClass"></select></label>
+<div class="drop" id="drop" tabindex="0" role="button"><strong>Drop file here</strong><span class="small">or tap to choose</span><input type="file" id="file" accept=".pdf,.txt,.md,image/*" hidden></div>
+<label style="margin-top:12px">Or paste syllabus text<textarea id="paste" placeholder="Week 5 – Exam 1 (Feb 18)&#10;HW 3 due Mar 2&#10;Final exam: May 7, 2:00 pm"></textarea></label>
+<div class="row" style="margin-top:12px">
+<button class="main" id="readAI" hidden>Read it with Claude</button>
+<button id="readQuick">Find dates</button>
+</div>
+<p class="status" id="status" role="status"></p>
+</section>
+
+<section class="card">
+<h2><b>4</b>Check your dates</h2>
+<p class="hint">Fix anything that looks wrong. Every date here gets exported.</p>
+<div class="legend" id="legend"></div>
+<div class="fig" id="fig"><svg id="strip" aria-label="Semester strip"></svg></div>
+<div id="items"></div>
+<button id="addItem" style="margin-top:12px">+ Add a date</button>
+</section>
+
+<section class="card">
+<h2><b>5</b>Send it</h2>
+<div class="toggles">
+<label><input type="checkbox" id="optClasses" checked>Weekly class meetings</label>
+<label><input type="checkbox" id="optStudy" checked>“Study” heads-up 1 week before exams</label>
+<label><input type="checkbox" id="optRemind" checked>Reminder the day before</label>
+</div>
+<div class="send">
+<div class="opt"><h3>Calendar file (.ics)</h3><p>Works with Google Calendar, Outlook and Apple Calendar. Open it or import it.</p><button class="hl" id="dlIcs">Download .ics</button></div>
+<div class="opt"><h3>Google Calendar</h3><p>Add everything to Google Calendar.</p><button class="main" id="toGoogle">Add to Google Calendar</button><button id="gLinks">One at a time (links)</button></div>
+<div class="opt"><h3>Outlook</h3><p>Add your dates to Outlook. Weekly classes repeat best through the .ics file.</p><button class="main" id="toOutlook">Add to Outlook</button><button id="oLinks">One at a time (links)</button></div>
+<div class="opt"><h3>PDF</h3><p>A list of every class, date and what you need on each final.</p><button id="dlPdf">Download PDF</button></div>
+</div>
+<p class="status" id="sendStatus" role="status"></p>
+<div class="links" id="linkBox"><ul id="linkList"></ul></div>
+<div class="links" id="icsBox"><p class="small">Downloads aren't available here. Copy this, save it as <b>semester.ics</b>, then import it.</p><button id="copyIcs">Copy calendar text</button><pre id="icsText"></pre></div>
+</section>
+</div>
+<p class="small">Everything stays in this browser. Nothing is sent anywhere unless you press a send button. Built by Sergio Ibarra with help from Claude.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const num=v=>{const n=parseFloat(String(v).replace('%',''));return isFinite(n)?n:null};
+const r1=n=>Math.round(n*10)/10;
+const DAYS=[['MO','M'],['TU','T'],['WE','W'],['TH','R'],['FR','F'],['SA','S'],['SU','U']];
+const JS_DAY={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
+const TYPES={final:['Final','var(--red)'],exam:['Exam','var(--red)'],quiz:['Quiz','var(--violet)'],assignment:['Assignment','var(--blue)'],project:['Project','var(--green)'],lab:['Lab','var(--green)'],'no-class':['No class','var(--gray)'],other:['Other','var(--soft)']};
+const color=t=>(TYPES[t]||TYPES.other)[1];
+const newGrade=()=>({mode:'simple',now:'',fin:'',goal:'A',custom:'',cats:[{id:uid(),name:'Homework',w:'',s:''},{id:uid(),name:'Exams',w:'',s:''}],finW:''});
+
+/* ---------- state ---------- */
+const c0=uid();
+let S={sem:{name:'Spring 2027',start:'2027-01-19',end:'2027-05-05',tz:'America/Chicago',brkStart:'2027-03-15',brkEnd:'2027-03-19'},
+classes:[{id:c0,name:'EE 3355 Solid State Devices',days:['TU','TH'],start:'09:30',end:'10:50',loc:''}],
+items:[{id:uid(),cls:c0,title:'Exam 1',date:'2027-02-18',time:'09:30',type:'exam'},{id:uid(),cls:c0,title:'Final exam',date:'2027-05-07',time:'14:00',type:'final'}],
+cuts:{A:90,B:80,C:70,D:60},grades:{},gCls:c0};
+try{const saved=JSON.parse(localStorage.getItem('finalsbestie')||'null');if(saved&&saved.sem)S=Object.assign(S,saved)}catch(e){}
+S.grades=S.grades||{};S.cuts=S.cuts||{A:90,B:80,C:70,D:60};
+const save=()=>{try{localStorage.setItem('finalsbestie',JSON.stringify(S))}catch(e){}};
+
+/* ---------- capabilities (only inside Claude; null on GitHub Pages) ---------- */
+let sample=null,downloads=null,mcp=null;
+(async()=>{const use=n=>window.claude?.use?.(n)?.catch?.(()=>null)??null;
+ [sample,downloads,mcp]=await Promise.all([use('sample'),use('downloads'),use('mcp')]);
+ if(sample){$('readAI').hidden=false;$('gAI').hidden=false}})();
+
+/* ---------- tabs ---------- */
+function route(){const cal=location.hash==='#calendar';$('viewGrade').hidden=cal;$('viewCal').hidden=!cal;
+ $('tabGrade').setAttribute('aria-current',cal?'false':'page');$('tabCal').setAttribute('aria-current',cal?'page':'false');if(cal)drawStrip();else renderGrade()}
+addEventListener('hashchange',route);
+
+/* ---------- dates ---------- */
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return fd(d)};
+const nice=s=>pd(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const niceT=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return`${h}:${String(m).padStart(2,'0')} ${ap}`};
+const addMin=(t,n)=>{let[h,m]=t.split(':').map(Number);m+=h*60+n;m=Math.min(m,23*60+59);return`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
+const clsName=id=>(S.classes.find(c=>c.id===id)||{}).name||'';
+const shortName=n=>{const m=(n||'').match(/^[A-Z]{2,4}\s?\d{4}/);return m?m[0]:(n||'').slice(0,12)};
+
+/* ================= GRADE ================= */
+const LET=['A','B','C','D'];
+const G=()=>{if(!S.classes.find(c=>c.id===S.gCls))S.gCls=S.classes[0]?.id||'';if(!S.gCls)return null;return S.grades[S.gCls]||(S.grades[S.gCls]=newGrade())};
+function renderGrade(){
+ $('gClass').innerHTML=S.classes.map(c=>`<option value="${c.id}" ${c.id===S.gCls?'selected':''}>${esc(c.name||'Unnamed class')}</option>`).join('')+'<option value="__new">+ Add a class</option>';
+ const g=G();if(!g)return;
+ $('letters').innerHTML=LET.map(l=>`<button data-l="${l}" aria-pressed="${g.goal===l}">${l}</button>`).join('')+`<label style="width:110px">Or a %<input id="gCustom" inputmode="decimal" value="${esc(g.custom)}" placeholder="85"></label>`;
+ $('gNow').value=g.now;$('gFinal').value=g.fin;
+ $('mSimple').setAttribute('aria-pressed',g.mode==='simple');$('mDetail').setAttribute('aria-pressed',g.mode!=='simple');
+ $('simpleBox').hidden=g.mode!=='simple';$('detailBox').hidden=g.mode==='simple';
+ $('cats').innerHTML=g.cats.map(c=>`<div class="cat" data-id="${c.id}"><input data-k="name" value="${esc(c.name)}" aria-label="Part"><input data-k="w" inputmode="decimal" value="${esc(c.w)}" aria-label="Weight %"><input data-k="s" inputmode="decimal" value="${esc(c.s)}" aria-label="Your average %"><button class="x" data-del aria-label="Remove">×</button></div>`).join('')
+  +`<div class="cat fin"><input value="Final exam" disabled aria-label="Final"><input id="finW" inputmode="decimal" value="${esc(g.finW)}" aria-label="Final weight %" placeholder="%"><span class="small">← what we solve for</span><span></span></div>`;
+ $('cuts').innerHTML=LET.map(l=>`<label>${l} ≥<input data-cut="${l}" inputmode="decimal" value="${S.cuts[l]}"></label>`).join('');
+ calc();
+}
+function current(g){ // returns {now, fw} as percents, or null
+ if(g.mode==='simple'){const now=num(g.now),fw=num(g.fin);return now==null||!fw?null:{now,fw}}
+ const fw=num(g.finW);if(!fw)return null;let w=0,pts=0;
+ for(const c of g.cats){const cw=num(c.w),cs=num(c.s);if(cw&&cs!=null){w+=cw;pts+=cw*cs/100}}
+ if(!w)return null;const now=pts/w*100;            // average over graded parts
+ return{now,fw:fw/(w+fw)*100};                     // final's share of what counts
+}
+const need=(goal,{now,fw})=>(goal-now*(1-fw/100))/(fw/100);
+const letterFor=p=>LET.find(l=>p>=S.cuts[l])||'F';
+function calc(){
+ const g=G();if(!g)return;const cur=current(g);
+ if(g.mode!=='simple'){const tw=g.cats.reduce((a,c)=>a+(num(c.w)||0),0)+(num(g.finW)||0);$('wSum').textContent=tw?`Weights add up to ${r1(tw)}%${Math.abs(tw-100)>.5?' (should be 100% — check your syllabus)':''}.`:''}
+ const fin=S.items.filter(i=>i.cls===S.gCls&&i.type==='final').sort((a,b)=>a.date.localeCompare(b.date))[0];
+ $('rWhen').textContent=fin?`Your final: ${nice(fin.date)}${fin.time?' at '+niceT(fin.time):''} · ${Math.max(0,Math.ceil((pd(fin.date)-new Date())/864e5))} days away`:'';
+ if(!cur){$('rBig').textContent='–';$('rBig').className='big';$('rSay').textContent=g.mode==='simple'?'Type your grade and how much the final is worth.':'Add your parts with weights and averages, plus the final’s weight.';$('bars').innerHTML='';return}
+ const goalPct=num(g.custom)??S.cuts[g.goal];
+ const n=need(goalPct,cur);const best=cur.now*(1-cur.fw/100)+cur.fw;const worst=cur.now*(1-cur.fw/100);
+ const big=$('rBig');big.className='big'+(n<=100?' ok':'');
+ const label=num(g.custom)!=null?r1(goalPct)+'%':(g.goal==='A'?'an A':'a '+g.goal);
+ $('rHead').textContent=`For ${label} (${r1(goalPct)}%+), on your final you need`;
+ if(n<=0){big.textContent='0%';$('rSay').textContent=`You already locked in ${label}, bestie. Even a 0 on the final keeps you at ${r1(worst)}%. Still show up (some classes require it).`}
+ else if(n<=100){big.textContent=r1(n)+'%';$('rSay').textContent=n<=60?'Very doable. Review the big topics and you’re good.':n<=80?'You’ve got this. Start studying about a week out.':n<=90?'Doable, but lock in. Start now and do old exams.':'Tight but possible. Go to office hours and do every practice problem.'}
+ else{big.textContent=r1(n)+'%';$('rSay').textContent=`Even a 100% gets you ${r1(best)}% (${letterFor(best)}). Ask your professor about extra credit or a curve, and aim for ${letterFor(best)} instead.`}
+ $('bars').innerHTML=LET.map(l=>{const v=need(S.cuts[l],cur);const w=Math.max(2,Math.min(100,v));
+  return`<div class="bar"><b>${l}</b><div class="tr"><div class="fl ${v>100?'no':''}" style="width:${v<=0?2:w}%"></div></div><span>${v<=0?'locked in':v>100?'not possible':r1(v)+'%'}</span></div>`}).join('')
+  +`<p class="small" style="color:inherit;opacity:.8;margin-top:6px">Right now you have ${r1(cur.now)}%. The final counts for ${r1(cur.fw)}% of your grade.</p>`;
+}
+$('gClass').onchange=e=>{if(e.target.value==='__new'){const c={id:uid(),name:'New class',days:[],start:'',end:'',loc:''};S.classes.push(c);S.gCls=c.id;renderClasses();renderItems()}else S.gCls=e.target.value;save();renderGrade()};
+$('letters').addEventListener('click',e=>{const l=e.target.dataset?.l;if(!l)return;const g=G();g.goal=l;g.custom='';save();renderGrade()});
+$('letters').addEventListener('input',e=>{if(e.target.id!=='gCustom')return;const g=G();g.custom=e.target.value;save();
+ $('letters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!num(g.custom)&&b.dataset.l===g.goal));calc()});
+$('gNow').oninput=e=>{G().now=e.target.value;save();calc()};$('gFinal').oninput=e=>{G().fin=e.target.value;save();calc()};
+$('mSimple').onclick=()=>{G().mode='simple';save();renderGrade()};$('mDetail').onclick=()=>{G().mode='detail';save();renderGrade()};
+$('cats').addEventListener('input',e=>{const g=G();if(e.target.id==='finW'){g.finW=e.target.value}else{const row=e.target.closest('.cat');const c=g.cats.find(x=>x.id===row?.dataset.id);if(c&&e.target.dataset.k)c[e.target.dataset.k]=e.target.value}save();calc()});
+$('cats').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;const g=G();g.cats=g.cats.filter(c=>c.id!==e.target.closest('.cat').dataset.id);save();renderGrade()});
+$('addCat').onclick=()=>{G().cats.push({id:uid(),name:'',w:'',s:''});save();renderGrade()};
+$('cuts').addEventListener('input',e=>{const l=e.target.dataset.cut;const v=num(e.target.value);if(l&&v!=null){S.cuts[l]=v;save();calc()}});
+const gStatus=(m,err)=>{$('gStatus').textContent=m;$('gStatus').className='status'+(err?' err':'')};
+function applyWeights(list){
+ const g=G();const fin=list.find(x=>/final/i.test(x.name));const rest=list.filter(x=>x!==fin);
+ if(!list.length)return gStatus('No weights found. Type them in by hand.',true);
+ g.cats=rest.map(x=>({id:uid(),name:x.name,w:String(x.w),s:''}));if(fin)g.finW=String(fin.w);g.mode='detail';save();renderGrade();
+ gStatus(`Found ${list.length} part(s)${fin?'':', but no final. Type the final’s weight'}. Now fill in your averages from Canvas.`,!fin);
+}
+$('gFind').onclick=()=>{
+ const text=$('gPaste').value||sylText;if(!text.trim())return gStatus('Paste the grading part of your syllabus first.',true);
+ const out=[],seen=new Set();
+ for(const line of text.split(/\n+/)){const m=line.match(/^\s*[-•*]?\s*([A-Za-z][A-Za-z0-9 &/()'.,-]{1,50}?)\s*[:.…–—-]*\s*\(?(\d{1,2}(?:\.\d+)?)\s*%/);
+  if(!m)continue;const name=m[1].replace(/[\s.:–—-]+$/,'').trim();const w=parseFloat(m[2]);
+  if(!name||w<=0||w>100||seen.has(name.toLowerCase())||/^(a|b|c|d|f)$/i.test(name)||/(above|below|or higher|grade)/i.test(name))continue;seen.add(name.toLowerCase());out.push({name,w})}
+ applyWeights(out);
+};
+$('gAI').onclick=async()=>{
+ const text=($('gPaste').value||sylText).slice(0,60000);if(!text.trim())return gStatus('Paste your syllabus first.',true);
+ $('gAI').disabled=true;gStatus('Claude is reading your syllabus…');
+ try{const data=await askJSON(`Read this college syllabus and list how the course grade is weighted.
+Return ONLY JSON: {"parts":[{"name":"Homework","weight":20}],"cutoffs":{"A":90,"B":80,"C":70,"D":60} or null}
+Include the final exam as its own part with "Final" in its name. Weights are percents.
+SYLLABUS:
+${text}`);
+  if(data?.cutoffs)for(const l of LET){const v=num(data.cutoffs[l]);if(v!=null)S.cuts[l]=v}
+  applyWeights((data?.parts||[]).map(p=>({name:String(p.name||'Part').slice(0,50),w:num(p.weight)})).filter(p=>p.w>0&&p.w<=100));
+ }catch(e){gStatus(aiErr(e),true)}
+ $('gAI').disabled=false;
+};
+
+/* ================= CALENDAR ================= */
+['semName','semStart','semEnd','tz','brkStart','brkEnd'].forEach(id=>{
+ const k={semName:'name',semStart:'start',semEnd:'end'}[id]||id;
+ $(id).value=S.sem[k]||'';
+ $(id).addEventListener('change',()=>{S.sem[k]=$(id).value;save();drawStrip()});
+});
+function renderClasses(){
+ $('classList').innerHTML=S.classes.map(c=>`<div class="cls" data-id="${c.id}">
+ <label class="nm">Class<input data-k="name" value="${esc(c.name)}" placeholder="EE 3420 Signals"></label>
+ <div class="days dy">${DAYS.slice(0,6).map(([code,l])=>`<label title="${code}"><input type="checkbox" data-day="${code}" ${c.days.includes(code)?'checked':''}><span>${l}</span></label>`).join('')}</div>
+ <label>Starts<input type="time" data-k="start" value="${esc(c.start)}"></label>
+ <label>Ends<input type="time" data-k="end" value="${esc(c.end)}"></label>
+ <label class="lc">Room<input data-k="loc" value="${esc(c.loc)}" placeholder="RFM 3220"></label>
+ <button class="x" data-del aria-label="Remove class">×</button></div>`).join('')||'<p class="empty">No classes yet.</p>';
+ $('sylClass').innerHTML='<option value="">New class</option>'+S.classes.map(c=>`<option value="${c.id}">${esc(c.name||'Unnamed class')}</option>`).join('');
+ if(S.classes.length)$('sylClass').value=S.classes[S.classes.length-1].id;
+}
+$('classList').addEventListener('change',e=>{
+ const row=e.target.closest('.cls');if(!row)return;const c=S.classes.find(x=>x.id===row.dataset.id);
+ if(e.target.dataset.k)c[e.target.dataset.k]=e.target.value;
+ if(e.target.dataset.day){const d=e.target.dataset.day;c.days=e.target.checked?[...new Set([...c.days,d])]:c.days.filter(x=>x!==d)}
+ save();if(e.target.dataset.k==='name'){renderClasses();renderItems()}
+});
+$('classList').addEventListener('click',e=>{
+ if(!e.target.hasAttribute('data-del'))return;const id=e.target.closest('.cls').dataset.id;
+ S.classes=S.classes.filter(c=>c.id!==id);delete S.grades[id];S.items.forEach(i=>{if(i.cls===id)i.cls=''});save();renderClasses();renderItems();
+});
+$('addClass').onclick=()=>{S.classes.push({id:uid(),name:'',days:[],start:'',end:'',loc:''});save();renderClasses();renderItems()};
+
+function weekLabel(date){if(!S.sem.start)return'';const n=Math.floor((pd(date)-pd(S.sem.start))/864e5/7)+1;return n<1?'Before classes start':`Week ${n}`}
+function renderItems(){
+ const list=[...S.items].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ let html='',lastWk='';
+ for(const i of list){
+  const wk=weekLabel(i.date);if(wk!==lastWk){html+=`<div class="wk">${esc(wk)}</div>`;lastWk=wk}
+  html+=`<div class="item" data-id="${i.id}">
+  <input type="date" data-k="date" value="${esc(i.date)}" aria-label="Date">
+  <input type="time" data-k="time" value="${esc(i.time)}" aria-label="Time (optional)">
+  <div class="ti" style="display:flex;gap:8px;align-items:center"><span class="pip" style="background:${color(i.type)}"></span><input data-k="title" value="${esc(i.title)}" aria-label="What"></div>
+  <select data-k="type" aria-label="Type">${Object.entries(TYPES).map(([k,[l]])=>`<option value="${k}" ${k===i.type?'selected':''}>${l}</option>`).join('')}</select>
+  <select data-k="cls" aria-label="Class"><option value="">All classes</option>${S.classes.map(c=>`<option value="${c.id}" ${c.id===i.cls?'selected':''}>${esc(shortName(c.name)||'Class')}</option>`).join('')}</select>
+  <button class="x" data-del aria-label="Remove date">×</button></div>`;
+ }
+ $('items').innerHTML=html||'<p class="empty">No dates yet. Drop a syllabus above or add one.</p>';
+ $('legend').innerHTML=Object.entries(TYPES).filter(([k])=>S.items.some(i=>i.type===k)).map(([k,[l,c]])=>`<span><i style="background:${c}"></i>${l}</span>`).join('');
+ drawStrip();
+}
+$('items').addEventListener('change',e=>{
+ const row=e.target.closest('.item');if(!row)return;const i=S.items.find(x=>x.id===row.dataset.id);
+ i[e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k!=='title')renderItems();
+});
+$('items').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;const id=e.target.closest('.item').dataset.id;S.items=S.items.filter(i=>i.id!==id);save();renderItems()});
+$('addItem').onclick=()=>{S.items.push({id:uid(),cls:S.classes[0]?.id||'',title:'New date',date:S.sem.start||fd(new Date()),time:'',type:'assignment'});save();renderItems()};
+
+/* semester strip */
+const svg=$('strip'),fig=$('fig');
+function drawStrip(){
+ const rows=S.classes.length?S.classes:[{id:'',name:'All'}];
+ const H=46+rows.length*34;fig.style.minHeight=H+'px';
+ const W=svg.clientWidth;if(!W||!S.sem.start||!S.sem.end){svg.innerHTML='';return}
+ const t0=pd(S.sem.start),t1=pd(S.sem.end);const span=Math.max(1,(t1-t0)/864e5);
+ const narrow=W<520,L=narrow?58:120,R=10,x=d=>L+(W-L-R)*Math.max(0,Math.min(1,(pd(d)-t0)/864e5/span));
+ const weeks=Math.ceil(span/7);let s='';
+ if(S.sem.brkStart&&S.sem.brkEnd){const a=x(S.sem.brkStart),b=x(addDays(S.sem.brkEnd,1));s+=`<rect x="${a}" y="18" width="${Math.max(2,b-a)}" height="${H-18}" fill="var(--line)" opacity=".6"/>`}
+ for(let w=0;w<=weeks;w++){const d=addDays(S.sem.start,w*7);if(pd(d)>t1)break;const X=x(d);
+  s+=`<line x1="${X}" x2="${X}" y1="18" y2="${H}" stroke="var(--line)"/>`;
+  if(!narrow||w%4===0)s+=`<text x="${X+3}" y="12" font-size="11" fill="var(--soft)">${w+1}</text>`}
+ rows.forEach((c,r)=>{const y=40+r*34;
+  s+=`<text x="0" y="${y+4}" font-size="12" font-weight="600" fill="var(--ink)">${esc(narrow?shortName(c.name):(c.name||'Class').slice(0,16))}</text>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="2"/>`;
+  S.items.filter(i=>i.date&&(i.cls===c.id||(!i.cls&&r===0))).forEach(i=>{const big=i.type==='exam'||i.type==='final';
+   s+=`<circle cx="${x(i.date)}" cy="${y}" r="${big?7:5}" fill="${color(i.type)}" stroke="var(--card)" stroke-width="2"><title>${esc(i.title)} · ${esc(nice(i.date))}</title></circle>`});
+ });
+ svg.innerHTML=s;
+}
+const ro=new ResizeObserver(drawStrip);ro.observe(svg);
+
+/* syllabus reading */
+let sylText='',sylImage=null;
+const status=(m,err)=>{$('status').textContent=m;$('status').className='status'+(err?' err':'')};
+const drop=$('drop');
+drop.onclick=()=>$('file').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('on')));
+drop.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])});
+$('file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0])};
+async function loadFile(f){
+ sylImage=null;status('Reading '+f.name+'…');
+ try{
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+   if(!window.pdfjsLib)throw new Error('PDF reader did not load');
+   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out='';
+   for(let p=1;p<=Math.min(pdf.numPages,30);p++){const tc=await(await pdf.getPage(p)).getTextContent();out+=tc.items.map(t=>t.str+(t.hasEOL?'\n':' ')).join('')+'\n'}
+   sylText=out;$('paste').value=out.slice(0,20000);$('gPaste').value=out.slice(0,20000);
+   status(out.trim()?`Got ${pdf.numPages} page(s). Now press a button below. (Grade weights are ready on the other tab too.)`:'This PDF looks like a scan with no text. Try a photo instead.',!out.trim());
+  }else if(f.type.startsWith('image/')){sylImage=f;sylText='';status(sample?'Photo ready. Press “Read it with Claude”.':'Photos need AI reading, which only works inside Claude. Paste the text instead.',!sample)}
+  else{sylText=await f.text();$('paste').value=sylText.slice(0,20000);$('gPaste').value=sylText.slice(0,20000);status('Got the text. Now press a button below.')}
+ }catch(err){status('Could not read that file: '+err.message,true)}
+}
+const yearFor=(m,d)=>{const y0=pd(S.sem.start||fd(new Date())).getFullYear();for(const y of[y0,y0+1,y0-1]){const s=fd(new Date(y,m,d));if((!S.sem.start||s>=addDays(S.sem.start,-21))&&(!S.sem.end||s<=addDays(S.sem.end,21)))return y}return y0};
+const guessType=t=>/final/i.test(t)?'final':/exam|midterm|test\b/i.test(t)?'exam':/quiz/i.test(t)?'quiz':/project|presentation|report/i.test(t)?'project':/\blab\b/i.test(t)?'lab':/no class|holiday|break|cancel/i.test(t)?'no-class':/hw|homework|assignment|due|problem set/i.test(t)?'assignment':'other';
+$('readQuick').onclick=()=>{
+ const text=$('paste').value||sylText;if(!text.trim())return status('Drop a file or paste some text first.',true);
+ const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+ const re=/\b(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?|(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?)\b/i;
+ const cls=$('sylClass').value;let n=0;
+ for(const line of text.split(/\n+/)){
+  const m=line.match(re);if(!m)continue;
+  const mon=m[1]?MON.indexOf(m[1].toLowerCase()):Number(m[3])-1;const day=Number(m[2]||m[4]);
+  if(mon<0||mon>11||day<1||day>31)continue;
+  const tm=line.match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);let time='';
+  if(tm){let h=Number(tm[1]);if(tm[3]&&/pm/i.test(tm[3])&&h<12)h+=12;if(tm[3]&&/am/i.test(tm[3])&&h===12)h=0;time=`${String(h).padStart(2,'0')}:${tm[2]}`}
+  const title=line.replace(/\s+/g,' ').trim().slice(0,90);const date=fd(new Date(yearFor(mon,day),mon,day));
+  if(S.items.some(i=>i.date===date&&i.title===title))continue;
+  S.items.push({id:uid(),cls,title,date,time,type:guessType(line)});n++;
+ }
+ save();renderItems();status(n?`Found ${n} date(s). Clean up the titles in step 4.`:'No dates found. Add them by hand in step 4.',!n);
+};
+async function askJSON(prompt,opts={}){
+ if(!sample)throw{message:'AI reading only works inside Claude.'};
+ try{return await sample.json(prompt,{modelTier:'default',...opts})}
+ catch(e){if(e&&e.code)throw e;const r=await sample(prompt,{modelTier:'default',...opts});return JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0])}
+}
+const aiErr=e=>e?.code==='not_granted'?'AI reading isn’t allowed here. Use the other button.':e?.code==='rate_limited'?'Too many tries. Wait a minute.':'Something went wrong: '+(e?.message||e);
+$('readAI').onclick=async()=>{
+ const text=($('paste').value||sylText).slice(0,60000);
+ if(!text.trim()&&!sylImage)return status('Drop a file or paste some text first.',true);
+ const btn=$('readAI');btn.disabled=true;status('Claude is reading your syllabus…');
+ const prompt=`You read college syllabi and pull out every dated item and the grade weights.
+Semester: ${S.sem.name||''}, classes run ${S.sem.start} to ${S.sem.end}. Use these years when the syllabus leaves the year out. Today is ${fd(new Date())}.
+If items are listed by week or class number, work out the date from the meeting days and the semester start.
+Return ONLY JSON in exactly this shape:
+{"course":"short name like 'EE 3420 Signals and Systems' or ''","meetings":{"days":["MO","WE"],"start":"HH:MM","end":"HH:MM","location":""} or null,
+"items":[{"title":"short, e.g. 'Exam 2'","date":"YYYY-MM-DD","time":"HH:MM 24-hour or empty","type":"final|exam|quiz|assignment|project|lab|no-class|other"}],
+"parts":[{"name":"Homework","weight":20}]}
+Day codes: MO TU WE TH FR SA. In parts, include the final exam with "Final" in its name. Skip items with no workable date.
+${text?'SYLLABUS TEXT:\n'+text:'The syllabus is in the attached image.'}`;
+ try{
+  const opts={};
+  if(sylImage){const lim=await sample.limits?.().catch(()=>null);if(lim&&lim.images)opts.images=[sylImage];else if(!text.trim())throw{message:'Photos can’t be read here. Paste the text instead.'}}
+  const data=await askJSON(prompt,opts);
+  let cls=$('sylClass').value;const mt=data&&data.meetings;
+  if(!cls){const c={id:uid(),name:String(data?.course||'New class').slice(0,60),days:[],start:'',end:'',loc:''};S.classes.push(c);cls=c.id}
+  const c=S.classes.find(x=>x.id===cls);
+  if(c&&mt){if(!c.days.length&&Array.isArray(mt.days))c.days=mt.days.filter(d=>JS_DAY[d]!==undefined);if(!c.start&&/^\d\d:\d\d$/.test(mt.start||''))c.start=mt.start;if(!c.end&&/^\d\d:\d\d$/.test(mt.end||''))c.end=mt.end;if(!c.loc&&mt.location)c.loc=String(mt.location).slice(0,40)}
+  if(c&&!c.name&&data?.course)c.name=String(data.course).slice(0,60);
+  let n=0;
+  for(const it of(data?.items||[])){
+   if(!/^\d{4}-\d\d-\d\d$/.test(it.date||''))continue;const title=String(it.title||'Item').slice(0,90);
+   if(S.items.some(i=>i.cls===cls&&i.date===it.date&&i.title===title))continue;
+   S.items.push({id:uid(),cls,title,date:it.date,time:/^\d\d:\d\d$/.test(it.time||'')?it.time:'',type:TYPES[it.type]?it.type:guessType(title)});n++;
+  }
+  const parts=(data?.parts||[]).map(p=>({name:String(p.name||'Part').slice(0,50),w:num(p.weight)})).filter(p=>p.w>0&&p.w<=100);
+  if(parts.length){const prev=S.gCls;S.gCls=cls;const g=G();const fin=parts.find(p=>/final/i.test(p.name));g.cats=parts.filter(p=>p!==fin).map(p=>({id:uid(),name:p.name,w:String(p.w),s:''}));if(fin){g.finW=String(fin.w);g.fin=String(fin.w)}S.gCls=prev||cls}
+  save();renderClasses();renderItems();status(n?`Found ${n} date(s)${mt?', your meeting times':''}${parts.length?' and the grade weights (see “What do I need?”)':''}.`:'No dates found. Try pasting only the schedule part.',!n);
+ }catch(e){status(aiErr(e),true)}
+ btn.disabled=false;
+};
+
+/* build events */
+function meetDates(c){
+ const out=[];if(!S.sem.start||!S.sem.end)return{dates:[],skipped:[]};const want=c.days.map(d=>JS_DAY[d]);
+ const skip=new Set(S.items.filter(i=>i.type==='no-class'&&(!i.cls||i.cls===c.id)).map(i=>i.date));
+ for(let d=S.sem.start;d<=S.sem.end;d=addDays(d,1)){
+  if(!want.includes(pd(d).getDay()))continue;
+  if(S.sem.brkStart&&S.sem.brkEnd&&d>=S.sem.brkStart&&d<=S.sem.brkEnd){skip.add(d);continue}
+  if(!skip.has(d))out.push(d)}
+ return{dates:out,skipped:[...skip].filter(d=>want.includes(pd(d).getDay())&&d>=S.sem.start&&d<=S.sem.end)};
+}
+function buildEvents(){
+ const ev=[];
+ if($('optClasses').checked)for(const c of S.classes){
+  if(!c.days.length||!c.start||!c.end)continue;const m=meetDates(c);if(!m.dates.length)continue;
+  ev.push({kind:'class',summary:c.name||'Class',date:m.dates[0],start:c.start,end:c.end,location:c.loc,byday:c.days.join(','),until:S.sem.end,ex:m.skipped,desc:'Weekly class meeting'});
+ }
+ for(const i of S.items){
+  const cn=clsName(i.cls),pre=cn?shortName(cn)+': ':'';const len=i.type==='final'?150:i.type==='exam'?75:60;
+  let desc=(TYPES[i.type]||TYPES.other)[0]+(cn?' · '+cn:'');
+  if(i.type==='final'){const g=S.grades[i.cls];const cur=g&&current(g);if(cur){const n=need(num(g.custom)??S.cuts[g.goal],cur);desc+=` · Finals Bestie: you need ${n<=0?'0':r1(n)}% for your goal`}}
+  ev.push({kind:'item',type:i.type,summary:pre+i.title,date:i.date,start:i.time||'',end:i.time?addMin(i.time,len):'',location:'',desc});
+  if($('optStudy').checked&&(i.type==='exam'||i.type==='final'))ev.push({kind:'item',type:'other',summary:`Study: ${pre}${i.title} next week`,date:addDays(i.date,-7),start:'',end:'',location:'',desc:'Heads-up from Finals Bestie'});
+ }
+ return ev;
+}
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const dt=(d,t)=>d.replace(/-/g,'')+(t?'T'+t.replace(':','')+'00':'');
+const fold=l=>{let o='';while(l.length>74){o+=l.slice(0,74)+'\r\n ';l=l.slice(74)}return o+l};
+const rrule=e=>`RRULE:FREQ=WEEKLY;BYDAY=${e.byday};UNTIL=${dt(addDays(e.until,1))}T115959Z`;
+const CHI=['BEGIN:VTIMEZONE','TZID:America/Chicago','BEGIN:DAYLIGHT','TZOFFSETFROM:-0600','TZOFFSETTO:-0500','TZNAME:CDT','DTSTART:19700308T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:-0500','TZOFFSETTO:-0600','TZNAME:CST','DTSTART:19701101T020000','RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU','END:STANDARD','END:VTIMEZONE'];
+function buildIcs(){
+ const tz=S.sem.tz||'America/Chicago',stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Finals Bestie//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc(S.sem.name||'Semester'),...(tz==='America/Chicago'?CHI:[])];
+ for(const e of buildEvents()){
+  L.push('BEGIN:VEVENT','UID:'+uid()+uid()+'@finalsbestie','DTSTAMP:'+stamp,'SUMMARY:'+icsEsc(e.summary));
+  if(e.start)L.push(`DTSTART;TZID=${tz}:${dt(e.date,e.start)}`,`DTEND;TZID=${tz}:${dt(e.date,e.end)}`);
+  else L.push('DTSTART;VALUE=DATE:'+dt(e.date),'DTEND;VALUE=DATE:'+dt(addDays(e.date,1)),'TRANSP:TRANSPARENT');
+  if(e.kind==='class'){L.push(rrule(e));if(e.ex.length)L.push(`EXDATE;TZID=${tz}:`+e.ex.map(d=>dt(d,e.start)).join(','))}
+  if(e.location)L.push('LOCATION:'+icsEsc(e.location));
+  L.push('DESCRIPTION:'+icsEsc(e.desc));
+  if($('optRemind').checked&&e.kind==='item')L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.summary),'TRIGGER:'+(e.start?'-P1D':'-PT12H'),'END:VALARM');
+  L.push('END:VEVENT');
+ }
+ L.push('END:VCALENDAR');return L.map(fold).join('\r\n');
+}
+const sendStatus=(m,err)=>{$('sendStatus').textContent=m;$('sendStatus').className='status'+(err?' err':'')};
+const fileBase=()=>(S.sem.name||'semester').replace(/[^\w-]+/g,'-').toLowerCase();
+async function saveFile(name,blob){
+ if(downloads)return downloads.save({filename:name,data:blob});
+ if(window.claude)throw new Error('no downloads');               // inside Claude without downloads
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+$('dlIcs').onclick=async()=>{
+ const ics=buildIcs();$('icsBox').classList.remove('on');
+ try{await saveFile(fileBase()+'.ics',new Blob([ics],{type:'text/calendar'}));sendStatus('Saved. Open it, or import it: Google Calendar → Settings → Import; Outlook → Add calendar → Upload from file.')}
+ catch(e){$('icsText').textContent=ics;$('icsBox').classList.add('on');sendStatus('')}
+};
+$('copyIcs').onclick=async()=>{try{await navigator.clipboard.writeText($('icsText').textContent);sendStatus('Copied.')}catch(e){sendStatus('Copy blocked. Select the text and copy it by hand.',true)}};
+$('dlPdf').onclick=async()=>{
+ if(!window.jspdf)return sendStatus('PDF maker did not load. Try again in a moment.',true);
+ const doc=new jspdf.jsPDF({unit:'pt',format:'letter'});let y=56;const X=48,page=()=>{if(y>740){doc.addPage();y=56}};
+ doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text((S.sem.name||'Semester')+' · Finals Bestie',X,y);y+=20;
+ doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(`Classes ${S.sem.start?nice(S.sem.start):''} – ${S.sem.end?nice(S.sem.end):''}${S.sem.brkStart&&S.sem.brkEnd?`   ·   Break ${nice(S.sem.brkStart)} – ${nice(S.sem.brkEnd)}`:''}`,X,y);y+=28;
+ doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Classes',X,y);y+=18;doc.setFont('helvetica','normal');doc.setFontSize(11);
+ for(const c of S.classes){page();const g=S.grades[c.id],cur=g&&current(g);let line=`${c.name||'Class'}   ${c.days.map(d=>DAYS.find(x=>x[0]===d)[1]).join('')} ${niceT(c.start)}${c.end?'–'+niceT(c.end):''} ${c.loc||''}`;
+  if(cur){const goal=num(g.custom)??S.cuts[g.goal];const n=need(goal,cur);line+=`   ·   Need ${n<=0?'0':r1(n)}% on final for ${r1(goal)}%`}
+  for(const part of doc.splitTextToSize(line,516)){page();doc.text(part,X,y);y+=16}}
+ y+=14;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Dates',X,y);y+=18;doc.setFontSize(11);let wk='';
+ for(const i of[...S.items].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))){
+  const w=weekLabel(i.date);if(w!==wk){page();y+=4;doc.setFont('helvetica','bold');doc.text(w,X,y);y+=15;wk=w}
+  doc.setFont('helvetica',i.type==='exam'||i.type==='final'?'bold':'normal');
+  const sn=shortName(clsName(i.cls));const line=`${nice(i.date)}${i.time?' '+niceT(i.time):''}   ${sn?sn+' · ':''}${i.title}  (${(TYPES[i.type]||TYPES.other)[0]})`;
+  for(const part of doc.splitTextToSize(line,506)){page();doc.text(part,X+10,y);y+=15}
+ }
+ try{await saveFile(fileBase()+'-finals-bestie.pdf',doc.output('blob'));sendStatus('PDF saved.')}catch(e){sendStatus('Downloads aren’t available here. Use the .ics option instead.',true)}
+};
+async function pushAll(server,tool,makeInput,label,skipClasses){
+ if(!mcp)return false;
+ const evs=buildEvents().filter(e=>!(skipClasses&&e.kind==='class'));if(!evs.length){sendStatus('Nothing to send yet.',true);return true}
+ let ok=0,fail=0,lastErr='';
+ for(const e of evs){sendStatus(`Adding to ${label}… ${ok+fail+1} of ${evs.length}`);
+  try{await mcp.callTool(server,tool,makeInput(e));ok++}catch(err){fail++;lastErr=err?.code||err?.message||'';if(err?.code==='server_not_connected'||err?.code==='not_granted'){sendStatus(`${label} isn’t connected. Use the links or the .ics file.`,true);return true}}
+  await new Promise(r=>setTimeout(r,250));
+ }
+ sendStatus(`Added ${ok} event(s) to ${label}.`+(fail?` ${fail} failed (${lastErr}).`:'')+(skipClasses&&$('optClasses').checked?' Weekly classes: use the .ics file so they repeat.':''),!!fail);
+ return true;
+}
+$('toGoogle').onclick=async()=>{const tz=S.sem.tz;
+ const done=await pushAll('Google Calendar','create_event',e=>{
+  const o={summary:e.summary,description:e.desc,timeZone:tz};if(e.location)o.location=e.location;
+  if(e.start){o.startTime=`${e.date}T${e.start}:00`;o.endTime=`${e.date}T${e.end}:00`}else{o.allDay=true;o.startTime=`${e.date}T00:00:00`;o.endTime=`${addDays(e.date,1)}T00:00:00`;o.availability='AVAILABILITY_FREE'}
+  if(e.kind==='class'){o.recurrenceData=[rrule(e)];if(e.ex.length)o.recurrenceData.push(`EXDATE;TZID=${tz}:`+e.ex.map(d=>dt(d,e.start)).join(','))}
+  else if($('optRemind').checked)o.overrideReminders=[{method:'popup',minutes:e.start?1440:720}];
+  return o},'Google Calendar',false);
+ if(!done)showLinks('g');};
+$('toOutlook').onclick=async()=>{const tz=S.sem.tz;
+ const done=await pushAll('Microsoft 365','outlook_create_event',e=>{
+  const s=e.start||'08:00',en=e.start?e.end:'08:15';
+  const o={subject:e.summary,body:e.desc+(e.start?'':' (all day – shown at 8 am)'),start:{dateTime:`${e.date}T${s}:00`,timeZone:tz},end:{dateTime:`${e.date}T${en}:00`,timeZone:tz},showAs:e.start?'busy':'free'};
+  if(e.type==='exam'||e.type==='final')o.importance='high';return o},'Outlook',true);
+ if(!done)showLinks('o');};
+function showLinks(which){
+ const tz=S.sem.tz;const evs=buildEvents().filter(e=>e.kind==='item'||which==='g');
+ $('linkList').innerHTML=evs.map(e=>{let u;
+  if(which==='g'){const dates=e.start?`${dt(e.date,e.start)}/${dt(e.date,e.end)}`:`${dt(e.date)}/${dt(addDays(e.date,1))}`;
+   u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.summary)+'&dates='+dates+'&ctz='+encodeURIComponent(tz)+'&details='+encodeURIComponent(e.desc)+(e.location?'&location='+encodeURIComponent(e.location):'')+(e.kind==='class'?'&recur='+encodeURIComponent(rrule(e)):'')}
+  else u='https://outlook.office.com/calendar/0/deeplink/compose?subject='+encodeURIComponent(e.summary)+'&body='+encodeURIComponent(e.desc)+(e.start?`&startdt=${e.date}T${e.start}:00&enddt=${e.date}T${e.end}:00`:`&startdt=${e.date}&enddt=${addDays(e.date,1)}&allday=true`);
+  return`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(e.summary)}</a> <span class="small">${esc(nice(e.date))}${e.kind==='class'?' · repeats weekly':''}</span></li>`}).join('')||'<li class="small">Nothing to add yet.</li>';
+ $('linkBox').classList.add('on');sendStatus(which==='g'?'Tap each one to add it in Google Calendar.':'Tap each one to add it in Outlook (school or work account).');
+}
+$('gLinks').onclick=()=>showLinks('g');$('oLinks').onclick=()=>showLinks('o');
+
+renderClasses();renderItems();route();
+}
+</script>
+</body>
+</html>
