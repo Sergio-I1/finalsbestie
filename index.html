@@ -134,6 +134,10 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 button.link{border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:0 6px;min-height:40px;font-weight:600}
 #pasteBox{margin-top:10px}
 details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.drop.mini{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;margin:0 0 4px;border-radius:16px;text-align:left}
+.drop.mini svg{width:26px;height:26px;stroke:var(--btn);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.drop.mini strong{display:inline;font:700 16px Lexend,sans-serif}
+#calCard.on{outline:3px dashed var(--hl);outline-offset:-6px}
 /* themes */
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .skin{display:grid;gap:10px;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--base);color:var(--ink);text-align:left;min-height:0;position:relative;overflow:hidden;isolation:isolate}
@@ -221,9 +225,15 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 
 <!-- ================= FINALS CALENDAR ================= -->
 <div class="view" id="viewCal" hidden>
-<section class="card">
+<section class="card" id="calCard">
 <h2>Finals <span class="sw">week</span></h2>
 <p class="hint" id="calHint"></p>
+<div class="drop mini" id="drop2" tabindex="0" role="button" aria-label="Drop a syllabus to add its final">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
+<span><strong>Drop a syllabus</strong> to add its final</span>
+<input type="file" id="file2" accept=".pdf,.txt,.md,image/*" multiple hidden>
+</div>
+<p class="status" id="status2" role="status"></p>
 <div class="calnav"><button id="wkPrev" aria-label="Previous week">‹</button><b id="wkLabel"></b><button id="wkNext" aria-label="Next week">›</button></div>
 <div class="calwrap" id="calwrap"></div>
 <details class="edit"><summary>Edit final dates and times</summary>
@@ -511,15 +521,23 @@ function renderCal(){
 $('wkPrev').onclick=()=>{wk=addDays(wk,-7);renderCal()};$('wkNext').onclick=()=>{wk=addDays(wk,7);renderCal()};
 
 /* ---------- syllabus reading (drop → fills everything in) ---------- */
-const status=(m,err)=>{$('status').textContent=m;$('status').className='status'+(err?' err':'')};
+let statusId='status';
+const status=(m,err)=>{const el=$(statusId);el.textContent=m;el.className='status'+(err?' err':'')};
 const drop=$('drop');
+/* second drop box on the Calendar tab; the whole calendar card also takes a dropped file */
+{const d2=$('drop2'),card=$('calCard');
+ d2.onclick=()=>$('file2').click();d2.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file2').click()}};
+ $('file2').onchange=e=>{statusId='status2';handleFiles([...e.target.files],d2);e.target.value=''};
+ ['dragover','dragenter'].forEach(ev=>card.addEventListener(ev,e=>{e.preventDefault();card.classList.add('on');d2.classList.add('on')}));
+ card.addEventListener('dragleave',e=>{if(!card.contains(e.relatedTarget)){card.classList.remove('on');d2.classList.remove('on')}});
+ card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('on');d2.classList.remove('on');statusId='status2';handleFiles([...e.dataTransfer.files],d2)});}
 drop.onclick=()=>$('file').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('on')));
-drop.addEventListener('drop',e=>{e.preventDefault();handleFiles([...e.dataTransfer.files])});
-$('file').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
+drop.addEventListener('drop',e=>{e.preventDefault();statusId='status';handleFiles([...e.dataTransfer.files],drop)});
+$('file').onchange=e=>{statusId='status';handleFiles([...e.target.files],drop);e.target.value=''};
 $('pasteBtn').onclick=()=>{$('pasteBox').hidden=!$('pasteBox').hidden;if(!$('pasteBox').hidden)$('paste').focus()};
-$('readPaste').onclick=async()=>{const t=$('paste').value;if(!t.trim())return status('Paste some text first.',true);const m=await readOne({text:t,label:'your text'});status(m+(m.startsWith('✓')?' Now add your grade now below.':''),!m.startsWith('✓'))};
+$('readPaste').onclick=async()=>{statusId='status';const t=$('paste').value;if(!t.trim())return status('Paste some text first.',true);const m=await readOne({text:t,label:'your text'});status(m+(m.startsWith('✓')?' Now add your grade now below.':''),!m.startsWith('✓'))};
 $('manualBtn').onclick=()=>addClassRow();
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('could not load '+src));document.head.appendChild(s)})}
 async function ocr(file){ // free, runs on the phone; used when Claude isn't available
@@ -537,8 +555,8 @@ async function fileText(f){
  if(f.type.startsWith('image/'))return'';
  return f.text();
 }
-async function handleFiles(files){
- if(!files.length)return;drop.classList.add('busy');const done=[];
+async function handleFiles(files,box=drop){
+ if(!files.length)return;box.classList.add('busy');const done=[];
  for(const f of files){
   try{
    status(`Reading ${f.name}…`);
@@ -547,7 +565,7 @@ async function handleFiles(files){
    done.push(await readOne({text,image,label:f.name}));
   }catch(err){done.push(`${f.name}: ${err.message||err}`)}
  }
- drop.classList.remove('busy');const bad=done.some(d=>/couldn|no text|wrong|load/i.test(d));status(done.join(' · ')+(done.some(d=>d.startsWith('✓'))?' Now add your grade now below.':''),bad&&!done.some(d=>d.startsWith('✓')));
+ box.classList.remove('busy');const bad=done.some(d=>/couldn|no text|wrong|load/i.test(d));status(done.join(' · ')+(done.some(d=>d.startsWith('✓'))?(statusId==='status2'?' It’s on the calendar below.':' Now add your grade now below.'):''),bad&&!done.some(d=>d.startsWith('✓')));
 }
 const to24=(h,m,ap)=>{h=Number(h);m=Number(m||0);ap=(ap||'').toLowerCase().replace(/\./g,'');if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`};
 const MONS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -616,7 +634,7 @@ ${text?'TEXT:\n'+text.slice(0,60000):'It is in the attached image.'}`,opts);
  }
  if(!f&&!parts.length)return`${label}: couldn’t find the final or grade weights. Add the class by hand.`;
  const c=targetClass(course);
- if(f){c.date=f.date;if(f.start){c.start=f.start;c.end=f.end||addMin(f.start,150)}if(f.loc)c.loc=f.loc;wk=null}
+ if(f){c.date=f.date;if(f.start){c.start=f.start;c.end=f.end||addMin(f.start,150)}if(f.loc)c.loc=f.loc;wk=monday(f.date)}
  if(cuts)for(const l of LET){const v=num(cuts[l]);if(v!=null)S.cuts[l]=v}
  setWeights(c,parts);S.gCls=c.id;save();renderGrade();renderFinals();
  return`✓ ${shortName(c.name)||c.name}${f?` final ${nice(f.date)}${f.start?', '+niceT(f.start):''}`:' (no final date found)'}`;
