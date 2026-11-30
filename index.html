@@ -112,6 +112,19 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 .empty{color:var(--soft);font-size:15px;padding:12px 0}
 @media(max-width:760px){.fin{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.fin .nm{grid-column:1/3}.fin .dt{grid-column:1/-1}.fin .lc{grid-column:1/-1}}
 @media(max-width:760px){.fin .x{grid-column:3;grid-row:1}}
+.gt{display:grid;gap:10px}
+.gr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,.95fr) minmax(0,.9fr) 40px;gap:8px;align-items:end;padding:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--field);cursor:pointer}
+.gr.sel{border-color:var(--hl);box-shadow:0 0 0 2px var(--hl)}
+.gr input:disabled{opacity:.75}
+.gr .gl{display:flex;gap:6px}.gr .gl select{flex:1 1 auto}.gr .gl input{width:64px;flex:none}
+.gr .nd{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--soft)}
+.gr .nd b{display:grid;place-items:center;min-height:46px;border-radius:12px;font:800 18px Lexend,sans-serif;background:var(--solid);color:var(--ink);padding:0 8px;text-align:center;line-height:1.1}
+.gr .nd b.ok{background:var(--hl);color:#1a1a1a}.gr .nd b.no{background:color-mix(in srgb,var(--red) 22%,var(--solid));color:var(--red);font-size:14px}
+.gr .nd b.lock{background:color-mix(in srgb,var(--green) 25%,var(--solid));color:var(--ink);font-size:14px}
+.gr .nd b.err{font-size:13px;font-weight:600;color:var(--red);background:var(--solid)}
+.gr .tag{font-size:11px;color:var(--soft)}
+.warn{color:var(--red);font-size:14px;font-weight:600;margin:8px 0 0}
+@media(max-width:760px){.gr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.gr .nm{grid-column:1/3}.gr .x{grid-column:3;grid-row:1}.gr .gl{grid-column:1/-1}.gr .nd{grid-column:1/-1}.gr .nd b{min-height:40px}}
 /* themes */
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .skin{display:grid;gap:10px;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--base);color:var(--ink);text-align:left;min-height:0;position:relative;overflow:hidden;isolation:isolate}
@@ -144,21 +157,27 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 <!-- ================= GRADE ================= -->
 <div class="view" id="viewGrade">
 <section class="card">
-<label style="max-width:420px;margin-bottom:14px">Class<select id="gClass"></select></label>
 <p class="ask">What grade are you shooting for, bestie?</p>
+<p class="hint">One row per class. Your grade now is on Canvas under Grades, and the final's weight is in your syllabus. Tap a class's name area to see its details below.</p>
+<div class="gt" id="gTable"></div>
+<button class="main" id="addRow" style="margin-top:14px">+ Add another class</button>
+</section>
+
+<section class="card" id="detailCard">
+<h2 id="dTitle"></h2>
+<p class="small" style="margin:0 0 10px">Goal</p>
 <div class="letters" id="letters"></div>
 <div class="grid2">
 <div>
-<div class="mode"><button id="mSimple" aria-pressed="true">Quick</button><button id="mDetail" aria-pressed="false">By category</button></div>
+<div class="mode"><button id="mSimple" aria-pressed="true">Overall grade</button><button id="mDetail" aria-pressed="false">By category</button></div>
 <div id="simpleBox">
 <div class="row">
 <label style="flex:1 1 120px">Your grade now (%)<input id="gNow" inputmode="decimal" placeholder="86.4"></label>
 <label style="flex:1 1 120px">Final is worth (%)<input id="gFinal" inputmode="decimal" placeholder="25"></label>
 </div>
-<p class="small" style="margin-top:8px">Your current grade is on Canvas under Grades. The final's weight is in your syllabus.</p>
 </div>
 <div id="detailBox" hidden>
-<p class="hint">Each part of your grade, its weight, and your average in it so far. Leave an average blank if nothing's graded yet.</p>
+<p class="hint">Each part of your grade, its weight, and your average in it so far. Averages can be over 100% (extra credit). Leave one blank if nothing's graded yet.</p>
 <div class="cat small" style="padding:0"><span>Part</span><span>Weight %</span><span>Your avg %</span><span></span></div>
 <div id="cats"></div>
 <button id="addCat" style="margin-top:8px">+ Add a part</button>
@@ -186,12 +205,6 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 
 <!-- ================= FINALS CALENDAR ================= -->
 <div class="view" id="viewCal" hidden>
-<section class="card">
-<h2>Finals <span class="sw">week</span></h2>
-<p class="hint" id="calHint">Each box is as long as the exam.</p>
-<div class="calnav"><button id="wkPrev" aria-label="Previous week">‹</button><b id="wkLabel"></b><button id="wkNext" aria-label="Next week">›</button></div>
-<div class="calwrap" id="calwrap"></div>
-</section>
 
 <section class="card">
 <h2><b>1</b>Your finals</h2>
@@ -211,6 +224,13 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 <button id="readQuick">Find my final</button>
 </div>
 <p class="status" id="status" role="status"></p>
+</section>
+
+<section class="card">
+<h2>Finals <span class="sw">week</span></h2>
+<p class="hint" id="calHint">Each box is as long as the exam.</p>
+<div class="calnav"><button id="wkPrev" aria-label="Previous week">‹</button><b id="wkLabel"></b><button id="wkNext" aria-label="Next week">›</button></div>
+<div class="calwrap" id="calwrap"></div>
 </section>
 
 <section class="card">
@@ -299,10 +319,64 @@ const shortName=n=>{const m=(n||'').match(/^[A-Z]{2,4}\s?\d{4}/);return m?m[0]:(
 
 /* ================= GRADE ================= */
 const LET=['A','B','C','D'];
-const G=()=>{if(!S.classes.find(c=>c.id===S.gCls))S.gCls=S.classes[0]?.id||'';if(!S.gCls)return null;return S.grades[S.gCls]||(S.grades[S.gCls]=newGrade())};
-function renderGrade(){
- $('gClass').innerHTML=S.classes.map(c=>`<option value="${c.id}" ${c.id===S.gCls?'selected':''}>${esc(c.name||'Unnamed class')}</option>`).join('')+'<option value="__new">+ Add a class</option>';
- const g=G();if(!g)return;
+const gradeOf=id=>{const g=S.grades[id]||(S.grades[id]=newGrade());if(g.goal!=='%'&&num(g.custom)!=null)g.goal='%';return g};
+const G=()=>{if(!S.classes.find(c=>c.id===S.gCls))S.gCls=S.classes[0]?.id||'';return S.gCls?gradeOf(S.gCls):null};
+const goalOf=g=>g.goal==='%'?num(g.custom):S.cuts[g.goal];
+const goalName=g=>g.goal==='%'?r1(num(g.custom))+'%':(g.goal==='A'?'an A':'a '+g.goal);
+/* checks the numbers make sense, then works out what you need */
+function evalG(g){
+ if(!g)return{state:'empty'};
+ let now,fw;
+ if(g.mode==='simple'){
+  now=num(g.now);fw=num(g.fin);
+  if(now==null||fw==null)return{state:'empty',msg:'Type your grade now and how much the final is worth.'};
+  if(now<0||now>150)return{state:'err',msg:'Your grade now should be between 0 and 150%.'};
+  if(fw<=0||fw>100)return{state:'err',msg:'The final has to be worth between 1 and 100% of your grade.'};
+ }else{
+  const fW=num(g.finW);let w=0,pts=0,tot=0;
+  for(const c of g.cats){const cw=num(c.w),cs=num(c.s);
+   if(cw!=null&&(cw<0||cw>100))return{state:'err',msg:`“${c.name||'A part'}” has a weight over 100%. Each weight is its share of your grade.`};
+   if(cs!=null&&(cs<0||cs>200))return{state:'err',msg:`Your average in “${c.name||'a part'}” should be 0–200%.`};
+   tot+=cw||0;if(cw&&cs!=null){w+=cw;pts+=cw*cs/100}}
+  if(fW==null)return{state:'empty',msg:'Add the final exam’s weight.'};
+  if(fW<=0||fW>100)return{state:'err',msg:'The final has to be worth between 1 and 100% of your grade.'};
+  if(tot+fW>100.5)return{state:'err',msg:`Your weights add up to ${r1(tot+fW)}%. They should add up to 100%.`};
+  if(!w)return{state:'empty',msg:'Add your average for at least one part.'};
+  now=pts/w*100;fw=fW/(w+fW)*100;
+ }
+ const goal=goalOf(g);
+ if(goal==null)return{state:'empty',msg:'Pick a goal grade.'};
+ if(goal<0||goal>120)return{state:'err',msg:'Your goal should be between 0 and 120%.'};
+ const cur={now,fw};return{state:'ok',cur,goal,n:need(goal,cur)};
+}
+const need=(goal,{now,fw})=>(goal-now*(1-fw/100))/(fw/100);
+const letterFor=p=>LET.find(l=>p>=S.cuts[l])||'F';
+function current(g){const r=evalG(g);return r.state==='ok'?r.cur:null}
+function needCell(id){
+ const r=evalG(S.grades[id]);
+ if(r.state==='empty')return'<b>–</b>';
+ if(r.state==='err')return`<b class="err">Check numbers</b>`;
+ if(r.n<=0)return'<b class="lock">Locked in ✓</b>';
+ if(r.n>100)return`<b class="no">Not possible (${r1(r.n)}%)</b>`;
+ return`<b class="ok">${r1(r.n)}%</b>`;
+}
+function renderTable(){
+ $('gTable').innerHTML=S.classes.map(c=>{const g=gradeOf(c.id),det=g.mode!=='simple',cur=det&&current(g);
+  return`<div class="gr${c.id===S.gCls?' sel':''}" data-id="${c.id}">
+  <label class="nm">Class<input data-k="name" value="${esc(c.name)}" placeholder="EE 3420 Signals"></label>
+  <label>Grade now %<input data-k="now" inputmode="decimal" value="${esc(det?(cur?r1(cur.now):''):g.now)}" placeholder="86" ${det?'disabled':''}></label>
+  <label>Final worth %<input data-k="fin" inputmode="decimal" value="${esc(det?g.finW:g.fin)}" placeholder="25" ${det?'disabled':''}></label>
+  <label>Goal<span class="gl"><select data-k="goal">${LET.map(l=>`<option ${g.goal===l?'selected':''}>${l}</option>`).join('')}<option value="%" ${g.goal==='%'?'selected':''}>%</option></select>${g.goal==='%'?`<input data-k="custom" inputmode="decimal" value="${esc(g.custom)}" placeholder="85">`:''}</span></label>
+  <div class="nd">Need on final<span data-need>${needCell(c.id)}</span></div>
+  <button class="x" data-del aria-label="Remove class">×</button>
+  ${det?'<span class="tag" style="grid-column:1/-1">Using “by category” below</span>':''}</div>`}).join('')||'<p class="empty">No classes yet. Add one.</p>';
+}
+function refreshNeeds(){document.querySelectorAll('#gTable .gr').forEach(r=>{r.querySelector('[data-need]').innerHTML=needCell(r.dataset.id)})}
+function renderGrade(){renderTable();renderDetail()}
+function renderDetail(){
+ const g=G();$('detailCard').hidden=!g;if(!g)return;
+ const c=S.classes.find(x=>x.id===S.gCls);
+ $('dTitle').textContent=(c.name||'This class')+' — details';
  $('letters').innerHTML=LET.map(l=>`<button data-l="${l}" aria-pressed="${g.goal===l}">${l}</button>`).join('')+`<label style="width:96px">Or a %<input id="gCustom" inputmode="decimal" value="${esc(g.custom)}" placeholder="85"></label>`;
  $('gNow').value=g.now;$('gFinal').value=g.fin;
  $('mSimple').setAttribute('aria-pressed',g.mode==='simple');$('mDetail').setAttribute('aria-pressed',g.mode!=='simple');
@@ -312,40 +386,54 @@ function renderGrade(){
  $('cuts').innerHTML=LET.map(l=>`<label>${l} ≥<input data-cut="${l}" inputmode="decimal" value="${S.cuts[l]}"></label>`).join('');
  calc();
 }
-function current(g){ // returns {now, fw} as percents, or null
- if(g.mode==='simple'){const now=num(g.now),fw=num(g.fin);return now==null||!fw?null:{now,fw}}
- const fw=num(g.finW);if(!fw)return null;let w=0,pts=0;
- for(const c of g.cats){const cw=num(c.w),cs=num(c.s);if(cw&&cs!=null){w+=cw;pts+=cw*cs/100}}
- if(!w)return null;const now=pts/w*100;            // average over graded parts
- return{now,fw:fw/(w+fw)*100};                     // final's share of what counts
-}
-const need=(goal,{now,fw})=>(goal-now*(1-fw/100))/(fw/100);
-const letterFor=p=>LET.find(l=>p>=S.cuts[l])||'F';
 function calc(){
- const g=G();if(!g)return;const cur=current(g);
- if(g.mode!=='simple'){const tw=g.cats.reduce((a,c)=>a+(num(c.w)||0),0)+(num(g.finW)||0);$('wSum').textContent=tw?`Weights add up to ${r1(tw)}%${Math.abs(tw-100)>.5?' (should be 100% — check your syllabus)':''}.`:''}
+ refreshNeeds();
+ const g=G();if(!g)return;const r=evalG(g);
+ if(g.mode!=='simple'){const tw=g.cats.reduce((a,c)=>a+(num(c.w)||0),0)+(num(g.finW)||0);$('wSum').textContent=tw?`Weights add up to ${r1(tw)}%${Math.abs(tw-100)>.5?' (should be 100%, check your syllabus)':''}.`:''}
  const fin=S.classes.find(c=>c.id===S.gCls&&c.date);
  $('rWhen').textContent=fin?`Your final: ${nice(fin.date)}${fin.start?' at '+niceT(fin.start):''} · ${Math.max(0,Math.ceil((pd(fin.date)-new Date())/864e5))} days away`:'';
- if(!cur){$('rBig').textContent='–';$('rBig').className='big';$('rSay').textContent=g.mode==='simple'?'Type your grade and how much the final is worth.':'Add your parts with weights and averages, plus the final’s weight.';$('bars').innerHTML='';return}
- const goalPct=num(g.custom)??S.cuts[g.goal];
- const n=need(goalPct,cur);const best=cur.now*(1-cur.fw/100)+cur.fw;const worst=cur.now*(1-cur.fw/100);
- const big=$('rBig');big.className='big'+(n<=100?' ok':'');
- const label=num(g.custom)!=null?r1(goalPct)+'%':(g.goal==='A'?'an A':'a '+g.goal);
- $('rHead').textContent=`For ${label} (${r1(goalPct)}%+), on your final you need`;
+ const big=$('rBig');
+ if(r.state!=='ok'){big.textContent='–';big.className='big';$('rHead').textContent='On your final you need';$('rSay').textContent=(r.state==='err'?'⚠ ':'')+r.msg;$('bars').innerHTML='';return}
+ const {cur,goal,n}=r,label=goalName(g);const best=cur.now*(1-cur.fw/100)+cur.fw,worst=cur.now*(1-cur.fw/100);
+ big.className='big'+(n<=100?' ok':'');
+ $('rHead').textContent=`For ${label} (${r1(goal)}%+), on your final you need`;
  if(n<=0){big.textContent='0%';$('rSay').textContent=`You already locked in ${label}, bestie. Even a 0 on the final keeps you at ${r1(worst)}%. Still show up (some classes require it).`}
  else if(n<=100){big.textContent=r1(n)+'%';$('rSay').textContent=n<=60?'Very doable. Review the big topics and you’re good.':n<=80?'You’ve got this. Start studying about a week out.':n<=90?'Doable, but lock in. Start now and do old exams.':'Tight but possible. Go to office hours and do every practice problem.'}
  else{big.textContent=r1(n)+'%';$('rSay').textContent=`Even a 100% gets you ${r1(best)}% (${letterFor(best)}). Ask your professor about extra credit or a curve, and aim for ${letterFor(best)} instead.`}
  $('bars').innerHTML=LET.map(l=>{const v=need(S.cuts[l],cur);const w=Math.max(2,Math.min(100,v));
   return`<div class="bar"><b>${l}</b><div class="tr"><div class="fl ${v>100?'no':''}" style="width:${v<=0?2:w}%"></div></div><span>${v<=0?'locked in':v>100?'not possible':r1(v)+'%'}</span></div>`}).join('')
-  +`<p class="small" style="color:inherit;opacity:.8;margin-top:6px">Right now you have ${r1(cur.now)}%. The final counts for ${r1(cur.fw)}% of your grade.</p>`;
+  +`<p class="small" style="color:inherit;opacity:.8;margin-top:6px">Right now you have ${r1(cur.now)}%. The final counts for ${r1(cur.fw)}% of your grade.${g.mode!=='simple'?' (Parts with no average yet are left out.)':''}</p>`;
 }
-$('gClass').onchange=e=>{if(e.target.value==='__new'){const c={id:uid(),name:'New class',date:'',start:'',end:'',loc:''};S.classes.push(c);S.gCls=c.id;renderFinals()}else S.gCls=e.target.value;save();renderGrade()};
-$('letters').addEventListener('click',e=>{const l=e.target.dataset?.l;if(!l)return;const g=G();g.goal=l;g.custom='';save();renderGrade()});
-$('letters').addEventListener('input',e=>{if(e.target.id!=='gCustom')return;const g=G();g.custom=e.target.value;save();
- $('letters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!num(g.custom)&&b.dataset.l===g.goal));calc()});
-$('gNow').oninput=e=>{G().now=e.target.value;save();calc()};$('gFinal').oninput=e=>{G().fin=e.target.value;save();calc()};
+/* table events */
+$('gTable').addEventListener('input',e=>{
+ const row=e.target.closest('.gr');if(!row)return;const id=row.dataset.id,g=gradeOf(id),k=e.target.dataset.k;
+ if(k==='name'){S.classes.find(c=>c.id===id).name=e.target.value;if(id===S.gCls)$('dTitle').textContent=(e.target.value||'This class')+' — details'}
+ else if(k==='now'||k==='fin'||k==='custom')g[k]=e.target.value;
+ save();if(id===S.gCls&&k!=='name'){if(k==='now')$('gNow').value=g.now;if(k==='fin')$('gFinal').value=g.fin;if(k==='custom'){const ci=$('gCustom');if(ci)ci.value=g.custom}}calc();
+});
+$('gTable').addEventListener('change',e=>{
+ if(e.target.dataset.k!=='goal')return;const row=e.target.closest('.gr'),id=row.dataset.id,g=gradeOf(id);g.goal=e.target.value;save();
+ S.gCls=id;renderGrade();
+ if(g.goal==='%'){const ci=document.querySelector(`.gr[data-id="${id}"] [data-k=custom]`);ci&&ci.focus()}
+});
+$('gTable').addEventListener('click',e=>{
+ const row=e.target.closest('.gr');if(!row)return;
+ if(e.target.hasAttribute('data-del')){const id=row.dataset.id;S.classes=S.classes.filter(c=>c.id!==id);delete S.grades[id];save();renderGrade();renderFinals();return}
+ if(row.dataset.id!==S.gCls){S.gCls=row.dataset.id;save();document.querySelectorAll('#gTable .gr').forEach(r=>r.classList.toggle('sel',r===row));renderDetail()}
+});
+$('addRow').onclick=()=>{const c={id:uid(),name:'',date:'',start:'',end:'',loc:''};S.classes.push(c);S.gCls=c.id;gradeOf(c.id).goal='B';save();renderGrade();renderFinals();
+ const el=document.querySelector(`.gr[data-id="${c.id}"] [data-k=name]`);el&&el.focus()};
+/* detail card events */
+$('letters').addEventListener('click',e=>{const l=e.target.dataset?.l;if(!l)return;const g=G();g.goal=l;save();renderGrade()});
+$('letters').addEventListener('focusin',e=>{if(e.target.id!=='gCustom')return;const g=G();g.goal='%';save();
+ $('letters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));renderTable();calc()});
+$('letters').addEventListener('input',e=>{if(e.target.id!=='gCustom')return;const g=G();g.goal='%';g.custom=e.target.value;save();
+ const ti=document.querySelector(`.gr[data-id="${S.gCls}"] [data-k=custom]`);if(ti)ti.value=g.custom;calc()});
+$('gNow').oninput=e=>{G().now=e.target.value;save();const t=document.querySelector(`.gr[data-id="${S.gCls}"] [data-k=now]`);if(t)t.value=e.target.value;calc()};
+$('gFinal').oninput=e=>{G().fin=e.target.value;save();const t=document.querySelector(`.gr[data-id="${S.gCls}"] [data-k=fin]`);if(t)t.value=e.target.value;calc()};
 $('mSimple').onclick=()=>{G().mode='simple';save();renderGrade()};$('mDetail').onclick=()=>{G().mode='detail';save();renderGrade()};
-$('cats').addEventListener('input',e=>{const g=G();if(e.target.id==='finW'){g.finW=e.target.value}else{const row=e.target.closest('.cat');const c=g.cats.find(x=>x.id===row?.dataset.id);if(c&&e.target.dataset.k)c[e.target.dataset.k]=e.target.value}save();calc()});
+$('cats').addEventListener('input',e=>{const g=G();if(e.target.id==='finW'){g.finW=e.target.value}else{const row=e.target.closest('.cat');const c=g.cats.find(x=>x.id===row?.dataset.id);if(c&&e.target.dataset.k)c[e.target.dataset.k]=e.target.value}save();calc();
+ const cur=current(g),t=document.querySelector(`.gr[data-id="${S.gCls}"]`);if(t){t.querySelector('[data-k=now]').value=cur?r1(cur.now):'';t.querySelector('[data-k=fin]').value=g.finW}});
 $('cats').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;const g=G();g.cats=g.cats.filter(c=>c.id!==e.target.closest('.cat').dataset.id);save();renderGrade()});
 $('addCat').onclick=()=>{G().cats.push({id:uid(),name:'',w:'',s:''});save();renderGrade()};
 $('cuts').addEventListener('input',e=>{const l=e.target.dataset.cut;const v=num(e.target.value);if(l&&v!=null){S.cuts[l]=v;save();calc()}});
@@ -383,7 +471,7 @@ const COLORS=['var(--blue)','var(--red)','var(--green)','var(--violet)','#e0a100
 const clsColor=id=>COLORS[Math.max(0,S.classes.findIndex(c=>c.id===id))%COLORS.length];
 const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const monday=s=>{const d=pd(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return fd(d)};
-const needFor=id=>{const g=S.grades[id];const cur=g&&current(g);if(!cur)return null;const n=need(num(g.custom)??S.cuts[g.goal],cur);return n<=0?0:r1(n)};
+const needFor=id=>{const r=evalG(S.grades[id]);return r.state!=='ok'?null:r.n<=0?0:r1(r.n)};
 const finals=()=>S.classes.filter(c=>c.date);
 const span=(a,b)=>{const A=niceT(a),B=niceT(b);return A.slice(-2)===B.slice(-2)?A.slice(0,-3).replace(':00','')+'–'+B.replace(':00',''):A.replace(':00','')+' – '+B.replace(':00','')};
 let wk=null;
@@ -618,8 +706,8 @@ $('dlPdf').onclick=async()=>{
   doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(c.name||'Class',X,y);y+=18;
   doc.setFont('helvetica','normal');doc.setFontSize(12);
   doc.text(`${pd(c.date).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${c.start?`   ${niceT(c.start)} – ${niceT(c.end||addMin(c.start,150))}`:''}${c.loc?`   ·   ${c.loc}`:''}`,X,y);y+=16;
-  const g=S.grades[c.id],cur=g&&current(g);
-  if(cur){const goal=num(g.custom)??S.cuts[g.goal];const n=need(goal,cur);doc.text(`Now ${r1(cur.now)}%  ·  Final worth ${r1(cur.fw)}%  ·  Need ${n<=0?'0':r1(n)}% for ${r1(goal)}%${n>100?' (not possible on the final alone)':''}`,X,y);y+=16}
+  const R=evalG(S.grades[c.id]);
+  if(R.state==='ok'){const{cur,goal,n}=R;doc.text(`Now ${r1(cur.now)}%  ·  Final worth ${r1(cur.fw)}%  ·  Need ${n<=0?'0':r1(n)}% for ${r1(goal)}%${n>100?' (not possible on the final alone)':''}`,X,y);y+=16}
   y+=14;
  }
  try{await saveFile('my-finals.pdf',doc.output('blob'));sendStatus('PDF saved.')}catch(e){sendStatus('Downloads aren’t available here. Use the .ics option instead.',true)}
