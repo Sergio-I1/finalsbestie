@@ -125,6 +125,15 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 .gr .tag{font-size:11px;color:var(--soft)}
 .warn{color:var(--red);font-size:14px;font-weight:600;margin:8px 0 0}
 @media(max-width:760px){.gr{grid-template-columns:repeat(3,minmax(0,1fr))}.gr .nm{grid-column:1/3}.gr .x{grid-column:3;grid-row:1;justify-self:end}.gr .gol.wide{grid-column:1/-1}.gr .gl select{min-width:0}.gr .nd{grid-column:1/-1}.gr .nd b{min-height:40px}}
+.drop.big{padding:34px 18px;display:grid;justify-items:center;gap:6px;border-width:2.5px;border-radius:22px}
+.drop.big svg{width:46px;height:46px;stroke:var(--btn);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+.drop.big strong{font:800 22px Lexend,sans-serif}
+.drop.big span{color:var(--soft);font-size:14px}
+.drop.busy{opacity:.7;pointer-events:none}
+.alt{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;color:var(--soft)}
+button.link{border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:0 6px;min-height:40px;font-weight:600}
+#pasteBox{margin-top:10px}
+details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 /* themes */
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .skin{display:grid;gap:10px;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--base);color:var(--ink);text-align:left;min-height:0;position:relative;overflow:hidden;isolation:isolate}
@@ -157,10 +166,22 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 <!-- ================= GRADE ================= -->
 <div class="view" id="viewGrade">
 <section class="card">
+<div class="drop big" id="drop" tabindex="0" role="button" aria-label="Drop your syllabus">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
+<strong>Drop your syllabus</strong>
+<span>PDF, photo or text. Drop a few at once if you want.</span>
+<input type="file" id="file" accept=".pdf,.txt,.md,image/*" multiple hidden>
+</div>
+<div class="alt"><button class="link" id="pasteBtn">Paste text instead</button><span>·</span><button class="link" id="manualBtn">Add a class by hand</button></div>
+<div id="pasteBox" hidden><textarea id="paste" placeholder="Paste your syllabus here"></textarea><button class="main" id="readPaste" style="margin-top:8px">Read it</button></div>
+<p class="status" id="status" role="status"></p>
+</section>
+
+<section class="card" id="tableCard">
 <p class="ask">What grade are you shooting for, bestie?</p>
-<p class="hint">One row per class. Your grade now is on Canvas under Grades, and the final's weight is in your syllabus. Tap a class's name area to see its details below.</p>
+<p class="hint">Type your grade now from Canvas. Tap a class to see more.</p>
 <div class="gt" id="gTable"></div>
-<button class="main" id="addRow" style="margin-top:14px">+ Add another class</button>
+<button class="link" id="addRow" style="margin-top:10px">+ Add another class</button>
 </section>
 
 <section class="card" id="detailCard">
@@ -182,11 +203,6 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 <div id="cats"></div>
 <button id="addCat" style="margin-top:8px">+ Add a part</button>
 <p class="small" id="wSum"></p>
-<details style="margin-top:8px"><summary>Fill these in from my syllabus</summary>
-<textarea id="gPaste" placeholder="Homework 15%&#10;Labs 15%&#10;Exams (2) 40%&#10;Final Exam 30%"></textarea>
-<div class="row" style="margin-top:8px"><button id="gFind">Find the weights</button><button class="main" id="gAI" hidden>Read it with Claude</button></div>
-<p class="status" id="gStatus"></p>
-</details>
 </div>
 <details style="margin-top:14px"><summary>Grade cutoffs</summary>
 <div class="cuts" id="cuts"></div><p class="small">Change these if your class curves or uses different cutoffs.</p></details>
@@ -205,36 +221,18 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 
 <!-- ================= FINALS CALENDAR ================= -->
 <div class="view" id="viewCal" hidden>
-
-<section class="card">
-<h2><b>1</b>Your finals</h2>
-<p class="hint">Two examples are filled in. Change them or tap × to delete. Your school posts the final exam schedule, or it's in your syllabus.</p>
-<div id="finList"></div>
-<button id="addFin" style="margin-top:12px">+ Add a final</button>
-</section>
-
-<section class="card">
-<h2><b>2</b>Find it in a syllabus <span class="small" style="font-weight:500">(optional)</span></h2>
-<p class="hint">Drop a PDF, text file or photo, or paste the text. It finds the final's date and time, plus the grade weights for “My final.”</p>
-<label class="small" style="margin-bottom:10px">Which class?<select id="sylClass"></select></label>
-<div class="drop" id="drop" tabindex="0" role="button"><strong>Drop file here</strong><span class="small">or tap to choose</span><input type="file" id="file" accept=".pdf,.txt,.md,image/*" hidden></div>
-<label style="margin-top:12px">Or paste syllabus text<textarea id="paste" placeholder="Final Exam: Wednesday, Dec 9, 2:00–4:30 pm, RFM 3220&#10;Homework 20%&#10;Exams 50%&#10;Final Exam 30%"></textarea></label>
-<div class="row" style="margin-top:12px">
-<button class="main" id="readAI" hidden>Read it with Claude</button>
-<button id="readQuick">Find my final</button>
-</div>
-<p class="status" id="status" role="status"></p>
-</section>
-
 <section class="card">
 <h2>Finals <span class="sw">week</span></h2>
-<p class="hint" id="calHint">Each box is as long as the exam.</p>
+<p class="hint" id="calHint"></p>
 <div class="calnav"><button id="wkPrev" aria-label="Previous week">‹</button><b id="wkLabel"></b><button id="wkNext" aria-label="Next week">›</button></div>
 <div class="calwrap" id="calwrap"></div>
+<details class="edit"><summary>Edit final dates and times</summary>
+<div id="finList"></div>
+<button class="link" id="addFin" style="margin-top:8px">+ Add a final</button>
+</details>
 </section>
-
 <section class="card">
-<h2><b>3</b>Send it</h2>
+<h2>Send it</h2>
 <div class="toggles">
 <label><input type="checkbox" id="optStudy" checked>“Start studying” heads-up 1 week before</label>
 <label><input type="checkbox" id="optRemind" checked>Reminder the day before</label>
@@ -288,7 +286,7 @@ const color=t=>(TYPES[t]||TYPES.other)[1];
 const newGrade=()=>({mode:'simple',now:'',fin:'',goal:'A',custom:'',cats:[{id:uid(),name:'Homework',w:'',s:''},{id:uid(),name:'Exams',w:'',s:''}],finW:''});
 
 /* ---------- state ---------- */
-let S={classes:[{id:uid(),name:'EE 3355 Solid State Devices',date:'2026-12-08',start:'08:00',end:'10:30',loc:'RFM 3220'},{id:uid(),name:'ENGR 3315 Engineering Economics',date:'2026-12-10',start:'14:00',end:'16:30',loc:''}],
+let S={classes:[],
 cuts:{A:90,B:80,C:70,D:60},grades:{},gCls:''};
 try{const saved=JSON.parse(localStorage.getItem('finalsbestie2')||'null');if(saved&&saved.classes)S=Object.assign(S,saved)}catch(e){}
 S.grades=S.grades||{};S.cuts=S.cuts||{A:90,B:80,C:70,D:60};
@@ -298,7 +296,7 @@ const save=()=>{try{localStorage.setItem('finalsbestie2',JSON.stringify(S))}catc
 let sample=null,downloads=null,mcp=null;
 (async()=>{const use=n=>window.claude?.use?.(n)?.catch?.(()=>null)??null;
  [sample,downloads,mcp]=await Promise.all([use('sample'),use('downloads'),use('mcp')]);
- if(sample){$('readAI').hidden=false;$('gAI').hidden=false}})();
+ })();
 
 /* ---------- tabs ---------- */
 function route(){const v=location.hash==='#calendar'?'cal':location.hash==='#style'?'style':'grade';
@@ -369,7 +367,7 @@ function renderTable(){
   <label class="gol${g.goal==='%'?' wide':''}">Goal<span class="gl"><select data-k="goal">${LET.map(l=>`<option ${g.goal===l?'selected':''}>${l}</option>`).join('')}<option value="%" ${g.goal==='%'?'selected':''}>%</option></select>${g.goal==='%'?`<input data-k="custom" inputmode="decimal" value="${esc(g.custom)}" placeholder="85">`:''}</span></label>
   <div class="nd">Need on final<span data-need>${needCell(c.id)}</span></div>
   <button class="x" data-del aria-label="Remove class">×</button>
-  ${det?'<span class="tag" style="grid-column:1/-1">Using “by category” below</span>':''}</div>`}).join('')||'<p class="empty">No classes yet. Add one.</p>';
+  ${det?'<span class="tag" style="grid-column:1/-1">Using “by category” below</span>':''}</div>`}).join('')||'<p class="empty">Drop a syllabus above to get started.</p>';
 }
 function refreshNeeds(){document.querySelectorAll('#gTable .gr').forEach(r=>{r.querySelector('[data-need]').innerHTML=needCell(r.dataset.id)})}
 function renderGrade(){renderTable();renderDetail()}
@@ -421,8 +419,9 @@ $('gTable').addEventListener('click',e=>{
  if(e.target.hasAttribute('data-del')){const id=row.dataset.id;S.classes=S.classes.filter(c=>c.id!==id);delete S.grades[id];save();renderGrade();renderFinals();return}
  if(row.dataset.id!==S.gCls){S.gCls=row.dataset.id;save();document.querySelectorAll('#gTable .gr').forEach(r=>r.classList.toggle('sel',r===row));renderDetail()}
 });
-$('addRow').onclick=()=>{const c={id:uid(),name:'',date:'',start:'',end:'',loc:''};S.classes.push(c);S.gCls=c.id;gradeOf(c.id).goal='B';save();renderGrade();renderFinals();
- const el=document.querySelector(`.gr[data-id="${c.id}"] [data-k=name]`);el&&el.focus()};
+function addClassRow(){const c={id:uid(),name:'',date:'',start:'',end:'',loc:''};S.classes.push(c);S.gCls=c.id;gradeOf(c.id).goal='B';save();renderGrade();renderFinals();
+ const el=document.querySelector(`.gr[data-id="${c.id}"] [data-k=name]`);el&&el.focus()}
+$('addRow').onclick=()=>addClassRow();
 /* detail card events */
 $('letters').addEventListener('click',e=>{const l=e.target.dataset?.l;if(!l)return;const g=G();g.goal=l;save();renderGrade()});
 $('letters').addEventListener('focusin',e=>{if(e.target.id!=='gCustom')return;const g=G();g.goal='%';save();
@@ -437,35 +436,6 @@ $('cats').addEventListener('input',e=>{const g=G();if(e.target.id==='finW'){g.fi
 $('cats').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;const g=G();g.cats=g.cats.filter(c=>c.id!==e.target.closest('.cat').dataset.id);save();renderGrade()});
 $('addCat').onclick=()=>{G().cats.push({id:uid(),name:'',w:'',s:''});save();renderGrade()};
 $('cuts').addEventListener('input',e=>{const l=e.target.dataset.cut;const v=num(e.target.value);if(l&&v!=null){S.cuts[l]=v;save();calc()}});
-const gStatus=(m,err)=>{$('gStatus').textContent=m;$('gStatus').className='status'+(err?' err':'')};
-function applyWeights(list){
- const g=G();const fin=list.find(x=>/final/i.test(x.name));const rest=list.filter(x=>x!==fin);
- if(!list.length)return gStatus('No weights found. Type them in by hand.',true);
- g.cats=rest.map(x=>({id:uid(),name:x.name,w:String(x.w),s:''}));if(fin)g.finW=String(fin.w);g.mode='detail';save();renderGrade();
- gStatus(`Found ${list.length} part(s)${fin?'':', but no final. Type the final’s weight'}. Now fill in your averages from Canvas.`,!fin);
-}
-$('gFind').onclick=()=>{
- const text=$('gPaste').value||sylText;if(!text.trim())return gStatus('Paste the grading part of your syllabus first.',true);
- const out=[],seen=new Set();
- for(const line of text.split(/\n+/)){const m=line.match(/^\s*[-•*]?\s*([A-Za-z][A-Za-z0-9 &/()'.,-]{1,50}?)\s*[:.…–—-]*\s*\(?(\d{1,2}(?:\.\d+)?)\s*%/);
-  if(!m)continue;const name=m[1].replace(/[\s.:–—-]+$/,'').trim();const w=parseFloat(m[2]);
-  if(!name||w<=0||w>100||seen.has(name.toLowerCase())||/^(a|b|c|d|f)$/i.test(name)||/(above|below|or higher|grade)/i.test(name))continue;seen.add(name.toLowerCase());out.push({name,w})}
- applyWeights(out);
-};
-$('gAI').onclick=async()=>{
- const text=($('gPaste').value||sylText).slice(0,60000);if(!text.trim())return gStatus('Paste your syllabus first.',true);
- $('gAI').disabled=true;gStatus('Claude is reading your syllabus…');
- try{const data=await askJSON(`Read this college syllabus and list how the course grade is weighted.
-Return ONLY JSON: {"parts":[{"name":"Homework","weight":20}],"cutoffs":{"A":90,"B":80,"C":70,"D":60} or null}
-Include the final exam as its own part with "Final" in its name. Weights are percents.
-SYLLABUS:
-${text}`);
-  if(data?.cutoffs)for(const l of LET){const v=num(data.cutoffs[l]);if(v!=null)S.cuts[l]=v}
-  applyWeights((data?.parts||[]).map(p=>({name:String(p.name||'Part').slice(0,50),w:num(p.weight)})).filter(p=>p.w>0&&p.w<=100));
- }catch(e){gStatus(aiErr(e),true)}
- $('gAI').disabled=false;
-};
-
 /* ================= FINALS CALENDAR ================= */
 const COLORS=['var(--blue)','var(--red)','var(--green)','var(--violet)','#e0a100','var(--soft)'];
 const clsColor=id=>COLORS[Math.max(0,S.classes.findIndex(c=>c.id===id))%COLORS.length];
@@ -483,9 +453,7 @@ function renderFinals(){
  <label>Starts<input type="time" data-k="start" value="${esc(c.start)}"></label>
  <label>Ends<input type="time" data-k="end" value="${esc(c.end)}"></label>
  <label class="lc">Room<input data-k="loc" value="${esc(c.loc)}" placeholder="RFM 3220"></label>
- <button class="x" data-del aria-label="Remove">×</button></div>`).join('')||'<p class="empty">No finals yet. Add one or drop a syllabus.</p>';
- $('sylClass').innerHTML='<option value="">New class</option>'+S.classes.map(c=>`<option value="${c.id}">${esc(c.name||'Unnamed class')}</option>`).join('');
- if(S.classes.length)$('sylClass').value=S.classes[S.classes.length-1].id;
+ <button class="x" data-del aria-label="Remove">×</button></div>`).join('')||'<p class="empty">No finals yet.</p>';
  wk=null;renderCal();
 }
 $('finList').addEventListener('change',e=>{
@@ -536,42 +504,50 @@ function renderCal(){
  }
  $('calwrap').innerHTML=g+'</div>';
  const busy=inWeek.length;
- $('calHint').textContent=F.length?`${busy} final${busy===1?'':'s'} this week. Each box is as long as the exam.${all.length>1?' Use the arrows to see other weeks.':''}`:'Add your finals below and they show up here.';
+ $('calHint').textContent=F.length?`${busy} final${busy===1?'':'s'} this week. Each box is as long as the exam.${all.length>1?' Use the arrows to see other weeks.':''}`:'Drop a syllabus on “My final” and your finals show up here.';
  const first=inWeek.map(c=>c.start).filter(Boolean).sort()[0];
  if(first)$('calwrap').scrollTop=0;
 }
 $('wkPrev').onclick=()=>{wk=addDays(wk,-7);renderCal()};$('wkNext').onclick=()=>{wk=addDays(wk,7);renderCal()};
 
-/* ---------- syllabus reading ---------- */
-let sylText='',sylImage=null;
+/* ---------- syllabus reading (drop → fills everything in) ---------- */
 const status=(m,err)=>{$('status').textContent=m;$('status').className='status'+(err?' err':'')};
 const drop=$('drop');
 drop.onclick=()=>$('file').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('on')));
-drop.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])});
-$('file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0])};
+drop.addEventListener('drop',e=>{e.preventDefault();handleFiles([...e.dataTransfer.files])});
+$('file').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
+$('pasteBtn').onclick=()=>{$('pasteBox').hidden=!$('pasteBox').hidden;if(!$('pasteBox').hidden)$('paste').focus()};
+$('readPaste').onclick=async()=>{const t=$('paste').value;if(!t.trim())return status('Paste some text first.',true);await readOne({text:t,label:'your text'})};
+$('manualBtn').onclick=()=>addClassRow();
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('could not load '+src));document.head.appendChild(s)})}
 async function ocr(file){ // free, runs on the phone; used when Claude isn't available
  if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
  const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')status(`Reading your photo… ${Math.round(m.progress*100)}%`)}});
  const {data}=await w.recognize(file);await w.terminate();return data.text||'';
 }
-function setText(t){sylText=t;$('paste').value=t.slice(0,20000);$('gPaste').value=t.slice(0,20000)}
-async function loadFile(f){
- sylImage=null;status('Reading '+f.name+'…');
- try{
-  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
-   if(!window.pdfjsLib)throw new Error('PDF reader did not load');
-   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out='';
-   for(let p=1;p<=Math.min(pdf.numPages,30);p++){const tc=await(await pdf.getPage(p)).getTextContent();out+=tc.items.map(t=>t.str+(t.hasEOL?'\n':' ')).join('')+'\n'}
-   setText(out);status(out.trim()?`Got ${pdf.numPages} page(s). Now press a button below.`:'This PDF is a scan with no text. Take a photo of the final exam part instead.',!out.trim());
-  }else if(f.type.startsWith('image/')){
-   sylImage=f;
-   if(sample){status('Photo ready. Press “Read it with Claude”.');return}
-   const t=await ocr(f);setText(t);status(t.trim()?'Got the text from your photo. Press “Find my final”.':'Couldn’t read that photo. Try a closer, brighter one.',!t.trim());
-  }else{setText(await f.text());status('Got the text. Now press a button below.')}
- }catch(err){status('Could not read that file: '+err.message,true)}
+async function fileText(f){
+ if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+  if(!window.pdfjsLib)throw new Error('the PDF reader did not load');
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out='';
+  for(let p=1;p<=Math.min(pdf.numPages,30);p++){const tc=await(await pdf.getPage(p)).getTextContent();out+=tc.items.map(t=>t.str+(t.hasEOL?'\n':' ')).join('')+'\n'}
+  return out;
+ }
+ if(f.type.startsWith('image/'))return'';
+ return f.text();
+}
+async function handleFiles(files){
+ if(!files.length)return;drop.classList.add('busy');const done=[];
+ for(const f of files){
+  try{
+   status(`Reading ${f.name}…`);
+   const text=await fileText(f),image=f.type.startsWith('image/')?f:null;
+   if(!text.trim()&&!image){done.push(`${f.name}: no text inside (it may be a scan). Try a photo of it.`);continue}
+   done.push(await readOne({text,image,label:f.name}));
+  }catch(err){done.push(`${f.name}: ${err.message||err}`)}
+ }
+ drop.classList.remove('busy');status(done.join(' '),done.some(d=>/couldn|no text|wrong|load/i.test(d)));
 }
 const to24=(h,m,ap)=>{h=Number(h);m=Number(m||0);ap=(ap||'').toLowerCase().replace(/\./g,'');if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`};
 const MONS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -602,56 +578,49 @@ function parseWeights(text){
   if(!name||w<=0||w>100||seen.has(name.toLowerCase())||/^(a|b|c|d|f)$/i.test(name)||/(above|below|or higher|grade|late|attendance policy)/i.test(name))continue;seen.add(name.toLowerCase());out.push({name,w})}
  return out;
 }
-function targetClass(nameGuess){
- let id=$('sylClass').value;
- if(!id){const c={id:uid(),name:(nameGuess||'New class').slice(0,60),date:'',start:'',end:'',loc:''};S.classes.push(c);id=c.id}
- return S.classes.find(c=>c.id===id);
+function targetClass(course){
+ const code=(String(course||'').match(/[A-Z]{2,4}\s?\d{4}/)||[''])[0].replace(/\s/,'');
+ let c=code&&S.classes.find(x=>(x.name||'').replace(/\s/,'').toUpperCase().includes(code.toUpperCase()));
+ if(!c){c={id:uid(),name:String(course||'New class').slice(0,60),date:'',start:'',end:'',loc:''};S.classes.push(c)}
+ return c;
 }
 function setWeights(c,parts){
- if(!parts.length)return false;const prev=S.gCls;S.gCls=c.id;const g=G();
+ if(!parts.length)return false;const g=gradeOf(c.id);
  const fin=parts.find(p=>/final/i.test(p.name));g.cats=parts.filter(p=>p!==fin).map(p=>({id:uid(),name:p.name,w:String(p.w),s:''}));
- if(fin){g.finW=String(fin.w);g.fin=String(fin.w)}S.gCls=prev||c.id;return true;
+ if(fin){g.finW=String(fin.w);g.fin=String(fin.w)}return true;
 }
-$('readQuick').onclick=()=>{
- const text=$('paste').value||sylText;if(!text.trim())return status('Drop a file or paste some text first.',true);
- const course=(text.match(/\b([A-Z]{2,4})\s?(\d{4})\b/)||[])[0];
- const f=findFinal(text),parts=parseWeights(text);
- if(!f&&!parts.length)return status('Couldn’t find the final or grade weights. Type them in above.',true);
- const c=targetClass(course);
- if(f){Object.assign(c,{date:f.date,start:f.start||c.start,end:f.end||c.end,loc:f.loc||c.loc});wk=null}
- const gotW=setWeights(c,parts);
- save();renderFinals();
- status((f?`Found the final: ${nice(f.date)}${f.start?', '+niceT(f.start)+'–'+niceT(f.end):' (no time found)'}.`:'Didn’t find the final’s date.')+(gotW?` Got ${parts.length} grade weights too.`:'')+' Double-check it.',!f);
-};
 async function askJSON(prompt,opts={}){
- if(!sample)throw{message:'AI reading only works inside Claude.'};
  try{return await sample.json(prompt,{modelTier:'quick',...opts})}
  catch(e){if(e&&e.code)throw e;const r=await sample(prompt,{modelTier:'quick',...opts});return JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0])}
 }
-const aiErr=e=>e?.code==='not_granted'?'AI reading isn’t allowed here. Use the other button.':e?.code==='rate_limited'?'Too many tries. Wait a minute.':'Something went wrong: '+(e?.message||e);
-$('readAI').onclick=async()=>{
- const text=($('paste').value||sylText).slice(0,60000);
- if(!text.trim()&&!sylImage)return status('Drop a file or paste some text first.',true);
- const btn=$('readAI');btn.disabled=true;status('Claude is reading it…');
- const prompt=`Read this college syllabus (or final exam schedule) and pull out the final exam and the grade weights. Today is ${fd(new Date())}; if the year is missing, use the next upcoming date.
+/* reads one syllabus: Claude when the app runs inside Claude, otherwise the free on-phone reader */
+async function readOne({text='',image=null,label}){
+ let course='',f=null,parts=[],cuts=null,how='';
+ if(sample){
+  try{
+   status(`Reading ${label}…`);
+   const opts={};if(image){const lim=await sample.limits?.().catch(()=>null);if(lim&&lim.images)opts.images=[image]}
+   const d=await askJSON(`Read this college syllabus (or final exam schedule) and pull out the final exam and the grade weights. Today is ${fd(new Date())}; if the year is missing, use the next upcoming date.
 Return ONLY JSON: {"course":"short name like 'EE 3420 Signals and Systems' or ''","final":{"date":"YYYY-MM-DD","start":"HH:MM 24-hour or empty","end":"HH:MM 24-hour or empty","location":""} or null,
 "parts":[{"name":"Homework","weight":20}],"cutoffs":{"A":90,"B":80,"C":70,"D":60} or null}
 In parts, include the final exam with "Final" in its name.
-${text?'TEXT:\n'+text:'It is in the attached image.'}`;
- try{
-  const opts={};
-  if(sylImage){const lim=await sample.limits?.().catch(()=>null);if(lim&&lim.images)opts.images=[sylImage];else if(!text.trim())throw{message:'Photos can’t be read here. Paste the text instead.'}}
-  const d=await askJSON(prompt,opts);
-  const c=targetClass(d?.course);if(!c.name&&d?.course)c.name=String(d.course).slice(0,60);
-  const f=d?.final;let ok=false;
-  if(f&&/^\d{4}-\d\d-\d\d$/.test(f.date||'')){ok=true;c.date=f.date;if(/^\d\d:\d\d$/.test(f.start||''))c.start=f.start;if(/^\d\d:\d\d$/.test(f.end||''))c.end=f.end;else if(c.start&&!c.end)c.end=addMin(c.start,150);if(f.location)c.loc=String(f.location).slice(0,40);wk=null}
-  if(d?.cutoffs)for(const l of LET){const v=num(d.cutoffs[l]);if(v!=null)S.cuts[l]=v}
-  const parts=(d?.parts||[]).map(p=>({name:String(p.name||'Part').slice(0,50),w:num(p.weight)})).filter(p=>p.w>0&&p.w<=100);
-  const gotW=setWeights(c,parts);
-  save();renderFinals();status((ok?`Found the final: ${nice(c.date)}${c.start?', '+niceT(c.start)+'–'+niceT(c.end):''}.`:'Didn’t find a final date.')+(gotW?` Got the grade weights too.`:''),!ok);
- }catch(e){status(aiErr(e),true)}
- btn.disabled=false;
-};
+${text?'TEXT:\n'+text.slice(0,60000):'It is in the attached image.'}`,opts);
+   course=d?.course||'';const x=d?.final;
+   if(x&&/^\d{4}-\d\d-\d\d$/.test(x.date||''))f={date:x.date,start:/^\d\d:\d\d$/.test(x.start||'')?x.start:'',end:/^\d\d:\d\d$/.test(x.end||'')?x.end:'',loc:String(x.location||'').slice(0,40)};
+   parts=(d?.parts||[]).map(p=>({name:String(p.name||'Part').slice(0,50),w:num(p.weight)})).filter(p=>p.w>0&&p.w<=100);cuts=d?.cutoffs;how='claude';
+  }catch(e){if(e?.code!=='not_granted'&&e?.code!=='rate_limited'&&!text&&!image)throw e}
+ }
+ if(!how){
+  if(image&&!text){status(`Reading your photo…`);text=await ocr(image)}
+  course=(text.match(/\b[A-Z]{2,4}\s?\d{4}\b[^\n]{0,40}/)||[''])[0].trim();f=findFinal(text);parts=parseWeights(text);
+ }
+ if(!f&&!parts.length)return`${label}: couldn’t find the final or grade weights. Add the class by hand.`;
+ const c=targetClass(course);
+ if(f){c.date=f.date;if(f.start){c.start=f.start;c.end=f.end||addMin(f.start,150)}if(f.loc)c.loc=f.loc;wk=null}
+ if(cuts)for(const l of LET){const v=num(cuts[l]);if(v!=null)S.cuts[l]=v}
+ setWeights(c,parts);S.gCls=c.id;save();renderGrade();renderFinals();
+ return`Added ${shortName(c.name)||c.name}${f?`: final ${nice(f.date)}${f.start?', '+niceT(f.start):''}`:' (no final date found)'}${parts.length?`, ${parts.length} grade weights`:''}. Now type your grade now.`;
+}
 
 /* ---------- export ---------- */
 function buildEvents(){
