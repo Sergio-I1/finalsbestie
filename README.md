@@ -28,6 +28,19 @@ Some classes have extra rules (the final replaces your lowest exam, you must pas
 
 When the page is opened inside Claude, it shows a **"Read it with Claude"** button that reads the syllabus (even a photo), pulls out the dates, meeting times and grade weights, and can add events straight to a connected Google Calendar or Outlook. On GitHub Pages it uses a free built-in date and weight finder instead, so it never costs anything.
 
+## Themes
+
+Five looks, picked on the **Style** tab: Midnight (dark blue), Blush (light pink), Sky (cyan / light blue), Graphite (dark grey / black) and Silver. Each one is a soft blended colour background with glassy cards, like a modern school or PTA site.
+
+## Put it on your phone
+
+- **Right now, free:** open the site in Safari → Share → **Add to Home Screen**. It opens full-screen like an app, with its own icon.
+- **Apple App Store:** this repo is set up for [Capacitor](https://capacitorjs.com), which wraps the web app in a real iOS app. You need a Mac with Xcode and an Apple Developer account.
+  1. `npm install`
+  2. `npm run ios:add` (first time only; after changes use `npm run ios:sync`)
+  3. `npm run ios:open`, which opens Xcode. Pick your team, set the app icon from `icon-1024.png`, then Product → Archive → Distribute to App Store Connect.
+  4. In App Store Connect, add screenshots, a description and a privacy note ("Data not collected"), then submit for review.
+
 ## Run it
 
 It's one file. Open `index.html` in a browser, or use the GitHub Pages link.

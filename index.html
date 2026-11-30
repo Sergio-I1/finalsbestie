@@ -1,107 +1,135 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-skin="navy">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1633">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finals Bestie">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
 <title>Finals Bestie</title>
 <meta name="description" content="Find out what you need on your final, and put your syllabus dates on your calendar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a friend who is good at math; plain words, a little warm.
-   IDEA: a printed planner page with a highlighter.
-   PICTURE: the big "you need X%" number with a bar for each letter grade; the semester strip on the calendar tab.
-   COLOUR and TYPE: paper white, pencil ink, highlighter yellow, red for hard; Archivo + Inter.
-   LAYOUT: two tabs; one column of cards; result beside inputs on wide screens. */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#17181a,#eceae4);--soft:light-dark(#5d6066,#a3a5aa);--line:light-dark(#e2dfd6,#30333a);--hi:#ffe14d;--hiInk:#17181a;--red:light-dark(#d23b2a,#ff6b5a);--blue:light-dark(#2f5bd3,#7aa0ff);--green:light-dark(#2d8a4e,#5fd08a);--violet:light-dark(#7a4ad8,#b294ff);--gray:light-dark(#8b8e94,#80838a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 80px}
-h1{font:800 clamp(34px,6vw,52px)/1.05 Archivo,sans-serif;margin:0 0 6px;text-wrap:balance}
-h1 mark{background:linear-gradient(transparent 55%,var(--hi) 55%);color:inherit;padding:0 2px}
-.lead{color:var(--soft);margin:0 0 18px;max-width:62ch}
-.tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
-.tabs a{padding:10px 14px;min-height:44px;font-weight:600;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs a[aria-current=page]{color:var(--ink);border-color:var(--hi)}
+/* VOICE: friendly study buddy, tidy and calm; cute in the details, never loud.
+   IDEA: a school planner page with a highlighter swoosh, set on a soft blended colour wash.
+   PICTURE: the big "you need X%" card with a bar for every letter; the semester strip on the calendar tab.
+   COLOUR and TYPE: five skins (Midnight, Blush, Sky, Graphite, Silver), each a base + 4 blend blobs, one button colour, one highlighter; Lexend + Inter.
+   LAYOUT: phone-first app: header, stacked glass cards, floating bottom tab bar. */
+[data-skin=navy]{color-scheme:dark;--base:#0b1633;--b1:#1d3b8f;--b2:#3b2f8f;--b3:#0e5f78;--b4:#1a2a6c;--card:rgba(255,255,255,.07);--solid:#13214a;--line:rgba(255,255,255,.13);--field:rgba(255,255,255,.08);--ink:#eef2ff;--soft:#aab6da;--btn:#7cc4ff;--onBtn:#0b1633;--a1:#2563eb;--a2:#4f46e5;--onA:#fff;--hl:#fbbf24;--red:#ff8a7a;--blue:#93c5fd;--green:#6ee7a0;--violet:#c4b5fd;--gray:#8b95b5;--shadow:0 10px 30px rgba(0,0,0,.35)}
+[data-skin=pink]{color-scheme:light;--base:#fdf2f8;--b1:#fbcfe8;--b2:#e9d5ff;--b3:#fde4cf;--b4:#fbe0ef;--card:rgba(255,255,255,.72);--solid:#fff;--line:rgba(80,20,60,.12);--field:rgba(255,255,255,.85);--ink:#2b1238;--soft:#7a5a78;--btn:#8a1550;--onBtn:#fff;--a1:#db2777;--a2:#a21caf;--onA:#fff;--hl:#fcd34d;--red:#d12f45;--blue:#3b5bdb;--green:#2b8a52;--violet:#7c3aed;--gray:#9c8a99;--shadow:0 10px 30px rgba(150,40,110,.12)}
+[data-skin=cyan]{color-scheme:light;--base:#ecfeff;--b1:#a5f3fc;--b2:#bae6fd;--b3:#c7d2fe;--b4:#ccfbf1;--card:rgba(255,255,255,.7);--solid:#fff;--line:rgba(10,60,80,.12);--field:rgba(255,255,255,.85);--ink:#0b2a3a;--soft:#4c6b7a;--btn:#0e6e8c;--onBtn:#fff;--a1:#0891b2;--a2:#2563eb;--onA:#fff;--hl:#fde047;--red:#d63a2f;--blue:#2563eb;--green:#15803d;--violet:#6d28d9;--gray:#7b8e97;--shadow:0 10px 30px rgba(8,90,120,.12)}
+[data-skin=charcoal]{color-scheme:dark;--base:#0d0f12;--b1:#23272f;--b2:#1a1d23;--b3:#2b2b31;--b4:#16181d;--card:rgba(255,255,255,.05);--solid:#181a1f;--line:rgba(255,255,255,.1);--field:rgba(255,255,255,.06);--ink:#f4f4f5;--soft:#a1a1aa;--btn:#f4f4f5;--onBtn:#111;--a1:#26282e;--a2:#3a3d45;--onA:#fff;--hl:#facc15;--red:#ff7b6b;--blue:#7cb3ff;--green:#6ee7a0;--violet:#c4b5fd;--gray:#8b8b93;--shadow:0 10px 30px rgba(0,0,0,.45)}
+[data-skin=silver]{color-scheme:light;--base:#eef1f5;--b1:#dfe5ec;--b2:#cfd8e3;--b3:#f7f9fb;--b4:#e3e8ef;--card:rgba(255,255,255,.66);--solid:#fff;--line:rgba(30,41,59,.12);--field:rgba(255,255,255,.85);--ink:#1b2433;--soft:#5d6878;--btn:#1e293b;--onBtn:#fff;--a1:#475569;--a2:#1e293b;--onA:#fff;--hl:#93c5fd;--red:#c93a2b;--blue:#2f5bd3;--green:#2d7a4b;--violet:#6d4ac8;--gray:#8b94a3;--shadow:0 10px 30px rgba(30,41,59,.1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--base)}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(ellipse at 0% 0%,var(--b1) 0,transparent 55%),radial-gradient(ellipse at 100% 10%,var(--b2) 0,transparent 55%),
+ radial-gradient(ellipse at 100% 100%,var(--b3) 0,transparent 55%),radial-gradient(ellipse at 0% 90%,var(--b4) 0,transparent 55%),var(--base)}
+.wrap{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) max(4vw,14px) calc(env(safe-area-inset-bottom) + 110px)}
+.top{text-align:center;margin:4px 0 18px}
+h1{font:800 clamp(30px,7vw,46px)/1.08 Lexend,Inter,sans-serif;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.sw{position:relative;display:inline-block;z-index:0}
+.sw::after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:-.06em;height:.36em;border-bottom:.13em solid var(--hl);border-radius:0 0 50% 50%/0 0 100% 100%;transform:rotate(-1.5deg)}
+.lead{color:var(--soft);margin:0 auto;max-width:46ch;font-size:15px}
 .view[hidden]{display:none}
-h2{font:700 20px/1.2 Archivo,sans-serif;margin:0 0 4px;display:flex;gap:10px;align-items:center}
-h2 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;flex:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);margin:0 0 16px}
+h2{font:700 20px/1.25 Lexend,sans-serif;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+h2 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--btn);color:var(--onBtn);font-size:14px;flex:none}
+.card{background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3.5vw,26px);margin:0 0 14px;box-shadow:var(--shadow)}
 .hint{color:var(--soft);font-size:14px;margin:0 0 14px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--soft)}
-input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;width:100%}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--soft)}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
 textarea{min-height:100px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
-button.main{background:var(--ink);color:var(--bg)}
-button.hl{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
-button.x{border:0;background:none;min-width:44px;padding:0;color:var(--soft);font-size:20px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hl);outline-offset:1px}
+button{font:600 15px Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.97)}
+button.main{background:var(--btn);color:var(--onBtn);border-color:transparent}
+button.hl{background:var(--hl);color:#1a1a1a;border-color:transparent}
+button.x{border:0;background:none;min-width:44px;padding:0;color:var(--soft);font-size:22px}
 button:disabled{opacity:.5;cursor:wait}
 .small{font-size:13px;color:var(--soft)}
 .status{font-size:14px;margin:10px 0 0;min-height:1.4em}.status.err{color:var(--red)}
-/* bestie */
-.ask{font:800 clamp(24px,4vw,32px)/1.15 Archivo,sans-serif;margin:0 0 14px;text-wrap:balance}
-.letters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.letters button{min-width:64px;font:800 22px Archivo,sans-serif}
-.letters button[aria-pressed=true]{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.ask{font:700 clamp(22px,5vw,30px)/1.2 Lexend,sans-serif;margin:0 0 14px;text-wrap:balance}
+.letters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:end}
+.letters button{width:58px;height:58px;padding:0;border-radius:18px;font:800 22px Lexend,sans-serif}
+.letters button[aria-pressed=true]{background:var(--btn);color:var(--onBtn);border-color:transparent;box-shadow:0 0 0 3px var(--hl)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-.result{background:var(--ink);color:var(--bg);border-radius:14px;padding:clamp(18px,3vw,28px);position:sticky;top:12px}
-.result .big{font:800 clamp(56px,10vw,88px)/1 Archivo,sans-serif;margin:6px 0;font-variant-numeric:tabular-nums}
-.result .big.ok{color:var(--hi)}
-.result p{margin:0 0 10px}
-.result .say{font-size:17px}
-.bars{display:grid;gap:8px;margin-top:16px}
-.bar{display:grid;grid-template-columns:28px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:14px}
-.bar .tr{height:14px;border-radius:7px;background:color-mix(in srgb,var(--bg) 22%,transparent);overflow:hidden}
-.bar .fl{height:100%;border-radius:7px;background:var(--hi)}
-.bar .fl.no{background:var(--red)}
-.bar b{font:800 16px Archivo,sans-serif}.bar span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.mode{display:flex;gap:6px;margin:0 0 12px}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.cat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.6fr) minmax(0,.7fr) 44px;gap:8px;align-items:end;padding:6px 0}
-.cat.fin input:first-child{font-weight:700}
-.cuts{display:flex;flex-wrap:wrap;gap:8px}.cuts label{width:72px}
+.result{background:linear-gradient(140deg,var(--a1),var(--a2));color:var(--onA);border-radius:22px;padding:clamp(18px,3vw,28px);position:sticky;top:12px;box-shadow:var(--shadow)}
+.result .big{font:800 clamp(58px,14vw,88px)/1 Lexend,sans-serif;margin:6px 0;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.result .big.ok{color:var(--hl)}
+.result p{margin:0 0 10px}.result .say{font-size:17px}
+.bars{display:grid;gap:9px;margin-top:16px}
+.bar{display:grid;grid-template-columns:26px minmax(0,1fr) 84px;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:12px;border-radius:6px;background:color-mix(in srgb,var(--onA) 22%,transparent);overflow:hidden}
+.bar .fl{height:100%;border-radius:6px;background:var(--hl);transition:width .45s ease}
+.bar .fl.no{background:#ff8f80}
+.bar b{font:800 16px Lexend,sans-serif}.bar span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mode{display:inline-flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:999px;background:var(--field);border:1px solid var(--line)}
+.mode button{border:0;min-height:38px;background:none}
+.mode button[aria-pressed=true]{background:var(--btn);color:var(--onBtn)}
+.cat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.6fr) minmax(0,.7fr) 44px;gap:8px;align-items:end;padding:5px 0}
+.cuts{display:flex;flex-wrap:wrap;gap:8px}.cuts label{width:76px}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-/* calendar */
-.days{display:flex;gap:4px}.days label{display:block}
-.days input{display:none}.days span{display:grid;place-items:center;width:40px;height:44px;border:1px solid var(--line);border-radius:9px;font-weight:600;color:var(--ink);cursor:pointer}
-.days input:checked+span{background:var(--hi);border-color:var(--hi);color:var(--hiInk)}
+.days{display:flex;gap:4px;flex-wrap:wrap}.days label{display:block}
+.days input{display:none}.days span{display:grid;place-items:center;width:40px;height:44px;border:1px solid var(--line);border-radius:12px;font-weight:600;color:var(--ink);background:var(--field);cursor:pointer}
+.days input:checked+span{background:var(--hl);border-color:transparent;color:#1a1a1a}
 .cls{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,.7fr) minmax(0,.7fr) minmax(0,1fr) 44px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;transition:background .15s}
-.drop.on{background:color-mix(in srgb,var(--hi) 30%,transparent);border-color:var(--hi)}
-.drop strong{display:block;font:700 18px Archivo,sans-serif}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--field);transition:background .15s}
+.drop.on{background:color-mix(in srgb,var(--hl) 35%,transparent);border-color:var(--hl)}
+.drop strong{display:block;font:700 18px Lexend,sans-serif}
 .fig{position:relative;min-height:120px;margin:4px 0 14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-bottom:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .item{display:grid;grid-template-columns:150px 110px minmax(0,1fr) 130px 150px 44px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .item .pip{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-.wk{font:700 13px Archivo,sans-serif;color:var(--soft);margin:16px 0 2px}
+.wk{font:700 13px Lexend,sans-serif;color:var(--soft);margin:16px 0 2px}
 .empty{color:var(--soft);font-size:15px;padding:12px 0}
 .send{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
-.opt{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
-.opt h3{margin:0;font:700 16px Archivo,sans-serif}.opt p{margin:0;font-size:14px;color:var(--soft)}
+.opt{border:1px solid var(--line);background:var(--field);border-radius:18px;padding:16px;display:grid;gap:8px;align-content:start}
+.opt h3{margin:0;font:700 16px Lexend,sans-serif}.opt p{margin:0;font-size:14px;color:var(--soft)}
 .toggles{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 14px}
 .toggles label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);font-weight:500}
-.toggles input{width:20px;height:20px;min-height:0}
+.toggles input{width:22px;height:22px;min-height:0;accent-color:var(--btn);-webkit-appearance:auto;appearance:auto}
 .links{display:none;margin-top:12px}.links.on{display:block}
 .links a{color:var(--blue);font-size:14px}.links li{margin:4px 0}
-pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:12px;max-height:220px}
+pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;max-height:220px}
+/* themes */
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.skin{display:grid;gap:10px;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--base);color:var(--ink);text-align:left;min-height:0;position:relative;overflow:hidden;isolation:isolate}
+.skin::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 0% 0%,var(--b1) 0,transparent 60%),radial-gradient(ellipse at 100% 100%,var(--b3) 0,transparent 60%),radial-gradient(ellipse at 100% 0%,var(--b2) 0,transparent 60%)}
+.skin[aria-pressed=true]{border-color:var(--hl);box-shadow:0 0 0 3px var(--hl)}
+.skin .mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}
+.skin .mini i{display:block;height:8px;border-radius:4px;background:var(--line)}
+.skin .mini i:first-child{width:60%;background:var(--ink);opacity:.8}
+.skin .pill{justify-self:start;padding:4px 12px;border-radius:999px;background:var(--btn);color:var(--onBtn);font-size:12px;font-weight:600}
+.skin strong{font:700 16px Lexend,sans-serif}
+.skin .dots{display:flex;gap:4px}.skin .dots span{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+/* bottom tab bar */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:10;display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--card);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--line);box-shadow:var(--shadow);width:min(420px,calc(100% - 24px))}
+.tabbar a{flex:1;display:grid;justify-items:center;gap:2px;padding:7px 4px;border-radius:999px;color:var(--soft);text-decoration:none;font-size:11.5px;font-weight:600;min-height:50px}
+.tabbar a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current=page]{background:var(--btn);color:var(--onBtn)}
 @media(max-width:760px){
  .grid2{grid-template-columns:minmax(0,1fr)}.result{position:static}
  .cls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.cls .nm{grid-column:1/3}.cls .dy{grid-column:1/-1}.cls .lc{grid-column:1/3}
  .item{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;padding:12px 0}.item .ti{grid-column:1/-1;order:-1}
  .cat{grid-template-columns:minmax(0,1fr) 70px 80px 44px}
 }
-@media(prefers-reduced-motion:reduce){.drop{transition:none}.bar .fl{transition:none}}
-.bar .fl{transition:width .4s ease}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Finals <mark>Bestie</mark></h1>
-<p class="lead">Find out what you need on your final, and put every date from your syllabus on your calendar.</p>
-<nav class="tabs"><a href="#grade" id="tabGrade">What do I need?</a><a href="#calendar" id="tabCal">Syllabus → calendar</a></nav>
+<header class="top"><h1>Finals <span class="sw">Bestie</span></h1>
+<p class="lead">Know what you need on your final, and get every syllabus date on your calendar.</p></header>
 
 <!-- ================= GRADE ================= -->
 <div class="view" id="viewGrade">
@@ -210,9 +238,26 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-rad
 <div class="links" id="icsBox"><p class="small">Downloads aren't available here. Copy this, save it as <b>semester.ics</b>, then import it.</p><button id="copyIcs">Copy calendar text</button><pre id="icsText"></pre></div>
 </section>
 </div>
-<p class="small">Everything stays in this browser. Nothing is sent anywhere unless you press a send button. Built by Sergio Ibarra with help from Claude.</p>
+<!-- ================= STYLE ================= -->
+<div class="view" id="viewStyle" hidden>
+<section class="card">
+<h2>Pick your <span class="sw">vibe</span></h2>
+<p class="hint">Changes the whole app. Saved on this phone.</p>
+<div class="skins" id="skins"></div>
+</section>
+<section class="card">
+<h2>About</h2>
+<p class="hint" style="margin:0">Finals Bestie keeps everything on your device. No account, no ads. Built by Sergio Ibarra with help from Claude.</p>
+</section>
+</div>
+<p class="small" style="text-align:center">Everything stays in this browser. Nothing is sent anywhere unless you press a send button. Built by Sergio Ibarra with help from Claude.</p>
 </div>
 
+<nav class="tabbar" aria-label="Sections">
+<a href="#grade" id="tabGrade"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>My final</a>
+<a href="#calendar" id="tabCal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+<a href="#style" id="tabStyle"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 21 9.7C20.5 5.9 16.6 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>Style</a>
+</nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -246,8 +291,10 @@ let sample=null,downloads=null,mcp=null;
  if(sample){$('readAI').hidden=false;$('gAI').hidden=false}})();
 
 /* ---------- tabs ---------- */
-function route(){const cal=location.hash==='#calendar';$('viewGrade').hidden=cal;$('viewCal').hidden=!cal;
- $('tabGrade').setAttribute('aria-current',cal?'false':'page');$('tabCal').setAttribute('aria-current',cal?'page':'false');if(cal)drawStrip();else renderGrade()}
+function route(){const v=location.hash==='#calendar'?'cal':location.hash==='#style'?'style':'grade';
+ $('viewGrade').hidden=v!=='grade';$('viewCal').hidden=v!=='cal';$('viewStyle').hidden=v!=='style';
+ $('tabGrade').setAttribute('aria-current',v==='grade'?'page':'false');$('tabCal').setAttribute('aria-current',v==='cal'?'page':'false');$('tabStyle').setAttribute('aria-current',v==='style'?'page':'false');
+ scrollTo(0,0);if(v==='cal')drawStrip();else if(v==='grade')renderGrade()}
 addEventListener('hashchange',route);
 
 /* ---------- dates ---------- */
@@ -412,7 +459,7 @@ function drawStrip(){
   s+=`<text x="0" y="${y+4}" font-size="12" font-weight="600" fill="var(--ink)">${esc(narrow?shortName(c.name):(c.name||'Class').slice(0,16))}</text>`;
   s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="2"/>`;
   S.items.filter(i=>i.date&&(i.cls===c.id||(!i.cls&&r===0))).forEach(i=>{const big=i.type==='exam'||i.type==='final';
-   s+=`<circle cx="${x(i.date)}" cy="${y}" r="${big?7:5}" fill="${color(i.type)}" stroke="var(--card)" stroke-width="2"><title>${esc(i.title)} · ${esc(nice(i.date))}</title></circle>`});
+   s+=`<circle cx="${x(i.date)}" cy="${y}" r="${big?7:5}" fill="${color(i.type)}" stroke="var(--solid)" stroke-width="2"><title>${esc(i.title)} · ${esc(nice(i.date))}</title></circle>`});
  });
  svg.innerHTML=s;
 }
@@ -612,7 +659,14 @@ function showLinks(which){
 }
 $('gLinks').onclick=()=>showLinks('g');$('oLinks').onclick=()=>showLinks('o');
 
-renderClasses();renderItems();route();
+/* ---------- skins ---------- */
+const SKINS=[['navy','Midnight','#0b1633'],['pink','Blush','#fdf2f8'],['cyan','Sky','#ecfeff'],['charcoal','Graphite','#0d0f12'],['silver','Silver','#eef1f5']];
+function applySkin(k){const s=SKINS.find(x=>x[0]===k)||SKINS[0];document.documentElement.dataset.skin=s[0];
+ document.querySelector('meta[name=theme-color]').setAttribute('content',s[2]);S.skin=s[0];
+ $('skins').innerHTML=SKINS.map(([key,name])=>`<button class="skin" data-skin="${key}" aria-pressed="${key===s[0]}"><strong>${name}</strong><div class="mini"><i></i><i></i><span class="pill">Join</span></div><div class="dots"><span style="background:var(--b1)"></span><span style="background:var(--b2)"></span><span style="background:var(--btn)"></span><span style="background:var(--hl)"></span></div></button>`).join('');
+ drawStrip()}
+$('skins').addEventListener('click',e=>{const b=e.target.closest('.skin');if(b){applySkin(b.dataset.skin);save()}});
+applySkin(S.skin||"navy");renderClasses();renderItems();route();
 }
 </script>
 </body>

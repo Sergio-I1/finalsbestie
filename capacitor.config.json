@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.sergioi1.finalsbestie",
+  "appName": "Finals Bestie",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "backgroundColor": "#0b1633" }
+}
