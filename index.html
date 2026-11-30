@@ -130,7 +130,7 @@ pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-
 .drop.big strong{font:800 22px Lexend,sans-serif}
 .drop.big span{color:var(--soft);font-size:14px}
 .drop.busy{opacity:.7;pointer-events:none}
-.alt{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;color:var(--soft)}
+.alt{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:10px;color:var(--soft)}
 button.link{border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:0 6px;min-height:40px;font-weight:600}
 #pasteBox{margin-top:10px}
 details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
@@ -172,7 +172,7 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 <span>PDF, photo or text. Drop a few at once if you want.</span>
 <input type="file" id="file" accept=".pdf,.txt,.md,image/*" multiple hidden>
 </div>
-<div class="alt"><button class="link" id="pasteBtn">Paste text instead</button><span>·</span><button class="link" id="manualBtn">Add a class by hand</button></div>
+<div class="alt"><button class="link" id="pasteBtn">Paste text</button><button class="link" id="manualBtn">Add a class by hand</button></div>
 <div id="pasteBox" hidden><textarea id="paste" placeholder="Paste your syllabus here"></textarea><button class="main" id="readPaste" style="margin-top:8px">Read it</button></div>
 <p class="status" id="status" role="status"></p>
 </section>
@@ -216,7 +216,7 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 </div>
 </div>
 </section>
-<p class="small">The math: needed = (goal − current × (1 − final weight)) ÷ final weight. Some classes have extra rules (final replaces lowest exam, must pass the final). Check your syllabus.</p>
+<p class="small" style="text-align:center">Needed = (goal − grade now × (1 − final weight)) ÷ final weight</p>
 </div>
 
 <!-- ================= FINALS CALENDAR ================= -->
@@ -370,7 +370,7 @@ function renderTable(){
   ${det?'<span class="tag" style="grid-column:1/-1">Using “by category” below</span>':''}</div>`}).join('')||'<p class="empty">Drop a syllabus above to get started.</p>';
 }
 function refreshNeeds(){document.querySelectorAll('#gTable .gr').forEach(r=>{r.querySelector('[data-need]').innerHTML=needCell(r.dataset.id)})}
-function renderGrade(){renderTable();renderDetail()}
+function renderGrade(){$('tableCard').hidden=!S.classes.length;renderTable();renderDetail()}
 function renderDetail(){
  const g=G();$('detailCard').hidden=!g;if(!g)return;
  const c=S.classes.find(x=>x.id===S.gCls);
@@ -504,9 +504,9 @@ function renderCal(){
  }
  $('calwrap').innerHTML=g+'</div>';
  const busy=inWeek.length;
- $('calHint').textContent=F.length?`${busy} final${busy===1?'':'s'} this week. Each box is as long as the exam.${all.length>1?' Use the arrows to see other weeks.':''}`:'Drop a syllabus on “My final” and your finals show up here.';
- const first=inWeek.map(c=>c.start).filter(Boolean).sort()[0];
- if(first)$('calwrap').scrollTop=0;
+ $('calHint').textContent=F.length?`${busy} final${busy===1?'':'s'} this week.${all.length>1?' Use the arrows for other weeks.':''}`:'Drop a syllabus on “My final” and your finals show up here.';
+ const firstDay=inWeek.map(c=>c.date).sort()[0];const wrap=$('calwrap');wrap.scrollLeft=0;
+ if(firstDay){const k=days.indexOf(firstDay);const col=wrap.querySelectorAll('.hd')[k];if(col&&k>0)requestAnimationFrame(()=>{wrap.scrollLeft=col.offsetLeft-56})}
 }
 $('wkPrev').onclick=()=>{wk=addDays(wk,-7);renderCal()};$('wkNext').onclick=()=>{wk=addDays(wk,7);renderCal()};
 
@@ -519,7 +519,7 @@ drop.onclick=()=>$('file').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key=
 drop.addEventListener('drop',e=>{e.preventDefault();handleFiles([...e.dataTransfer.files])});
 $('file').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
 $('pasteBtn').onclick=()=>{$('pasteBox').hidden=!$('pasteBox').hidden;if(!$('pasteBox').hidden)$('paste').focus()};
-$('readPaste').onclick=async()=>{const t=$('paste').value;if(!t.trim())return status('Paste some text first.',true);await readOne({text:t,label:'your text'})};
+$('readPaste').onclick=async()=>{const t=$('paste').value;if(!t.trim())return status('Paste some text first.',true);const m=await readOne({text:t,label:'your text'});status(m+(m.startsWith('✓')?' Now add your grade now below.':''),!m.startsWith('✓'))};
 $('manualBtn').onclick=()=>addClassRow();
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('could not load '+src));document.head.appendChild(s)})}
 async function ocr(file){ // free, runs on the phone; used when Claude isn't available
@@ -547,7 +547,7 @@ async function handleFiles(files){
    done.push(await readOne({text,image,label:f.name}));
   }catch(err){done.push(`${f.name}: ${err.message||err}`)}
  }
- drop.classList.remove('busy');status(done.join(' '),done.some(d=>/couldn|no text|wrong|load/i.test(d)));
+ drop.classList.remove('busy');const bad=done.some(d=>/couldn|no text|wrong|load/i.test(d));status(done.join(' · ')+(done.some(d=>d.startsWith('✓'))?' Now add your grade now below.':''),bad&&!done.some(d=>d.startsWith('✓')));
 }
 const to24=(h,m,ap)=>{h=Number(h);m=Number(m||0);ap=(ap||'').toLowerCase().replace(/\./g,'');if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`};
 const MONS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -619,7 +619,7 @@ ${text?'TEXT:\n'+text.slice(0,60000):'It is in the attached image.'}`,opts);
  if(f){c.date=f.date;if(f.start){c.start=f.start;c.end=f.end||addMin(f.start,150)}if(f.loc)c.loc=f.loc;wk=null}
  if(cuts)for(const l of LET){const v=num(cuts[l]);if(v!=null)S.cuts[l]=v}
  setWeights(c,parts);S.gCls=c.id;save();renderGrade();renderFinals();
- return`Added ${shortName(c.name)||c.name}${f?`: final ${nice(f.date)}${f.start?', '+niceT(f.start):''}`:' (no final date found)'}${parts.length?`, ${parts.length} grade weights`:''}. Now type your grade now.`;
+ return`✓ ${shortName(c.name)||c.name}${f?` final ${nice(f.date)}${f.start?', '+niceT(f.start):''}`:' (no final date found)'}`;
 }
 
 /* ---------- export ---------- */
