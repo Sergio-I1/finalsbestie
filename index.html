@@ -192,7 +192,7 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 .share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center}
 .mood{display:block;width:100%;max-width:340px;margin:0 auto 14px;border-radius:16px;background:#fff;border:1.5px solid var(--outline)}
 .mood[hidden]{display:none}
-@media(max-width:600px){.share{grid-template-columns:minmax(0,1fr)}.sendtop{grid-template-columns:90px minmax(0,1fr)}.alarm{width:90px}}
+@media(max-width:600px){.share{grid-template-columns:minmax(0,1fr)}.sendtop{grid-template-columns:minmax(0,1fr)}.alarm{width:120px}}
 /* theme backgrounds */
 body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat;opacity:var(--bgop,0);pointer-events:none}
 body::before{z-index:-2}
@@ -201,6 +201,15 @@ body::before{z-index:-2}
 [data-skin=cyan]{--bgimg:url(img/bg-clouds.jpg);--bgop:.75}
 [data-skin=navy]{--bgimg:url(img/bg-night.jpg);--bgop:.5}
 [data-skin=charcoal]{--bgimg:url(img/bg-night.jpg);--bgop:.28}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;max-width:640px;margin-left:auto;margin-right:auto}
+.hrow h1{font-size:clamp(28px,7.5vw,40px);margin:0 0 2px}.hrow .lead{margin:0;font-size:14px}
+.friends{width:clamp(130px,38vw,230px);border:0!important;background:none!important}
+[data-skin=navy] .friends,[data-skin=charcoal] .friends{background:#fff!important;padding:4px;border-radius:16px}
+.remq{margin:0;font-weight:700}
+#remList{display:grid;gap:8px}
+.remrow{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}.remrow .x{min-width:36px}.remrow select{width:auto;min-width:74px;padding-right:28px}.remrow span{color:var(--soft);font-size:14px}
+.sendtop .toggles{justify-items:start}
+.send .pdf{grid-column:1/-1;justify-self:center;width:min(100%,340px)}
 /* themes */
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .skin{display:grid;gap:10px;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--base);color:var(--ink);text-align:left;min-height:0;position:relative;overflow:hidden;isolation:isolate}
@@ -272,7 +281,7 @@ body::before{z-index:-2}
 </svg>
 </div>
 <div class="wrap">
-<header class="top"><h1 class="sr">Finals Bestie</h1><img class="hdr" src="header.jpg" alt="Finals Bestie: four friends studying together with coffee"></header>
+<header class="top hrow"><div><h1>Finals <span class="sw">Bestie</span></h1><p class="lead">Know what you need on your final.</p></div><img class="art friends" src="img/friends.jpg" alt="Four friends studying together with coffee"></header>
 
 <!-- ================= GRADE ================= -->
 <div class="view" id="viewGrade">
@@ -283,7 +292,7 @@ body::before{z-index:-2}
 <span>PDF, photo or text. Drop a few at once if you want.</span>
 <input type="file" id="file" accept=".pdf,.txt,.md,image/*" multiple hidden>
 </div>
-<div class="alt"><button class="link" id="pasteBtn">Paste text</button><button class="link" id="manualBtn">Add a class by hand</button></div>
+<div class="alt"><button class="link" id="camBtn">Scan with camera</button><input type="file" id="cam" accept="image/*" capture="environment" hidden><button class="link" id="pasteBtn">Paste text</button><button class="link" id="manualBtn">Add a class by hand</button></div>
 <div id="pasteBox" hidden><textarea id="paste" placeholder="Paste your syllabus here"></textarea><button class="main" id="readPaste" style="margin-top:8px">Read it</button></div>
 <p class="status" id="status" role="status"></p>
 </section>
@@ -362,14 +371,15 @@ body::before{z-index:-2}
 <section class="card">
 <h2>Send it</h2>
 <div class="sendtop"><img class="art alarm" src="img/alarm.jpg" alt=""><div class="toggles">
-<label><input type="checkbox" id="optStudy" checked>“Start studying” heads-up 1 week before</label>
-<label><input type="checkbox" id="optRemind" checked>Reminder the day before</label>
+<p class="remq">When do you want a reminder?</p>
+<div id="remList"></div>
+<button class="link" id="addRem">+ Add a reminder</button>
 </div></div>
 <div class="send">
 <div class="opt"><h3>Calendar file (.ics)</h3><p>Works with Google Calendar, Outlook and Apple Calendar.</p><button class="hl" id="dlIcs">Download .ics</button></div>
 <div class="opt"><h3>Google Calendar</h3><p>Add your finals to Google Calendar.</p><button class="main" id="toGoogle">Add to Google Calendar</button><button id="gLinks">One at a time (links)</button></div>
 <div class="opt"><h3>Outlook</h3><p>Add your finals to Outlook.</p><button class="main" id="toOutlook">Add to Outlook</button><button id="oLinks">One at a time (links)</button></div>
-<div class="opt"><h3>PDF</h3><p>Your finals schedule and what you need on each one.</p><button id="dlPdf">Download PDF</button></div>
+<div class="opt pdf"><h3>PDF</h3><p>Your finals schedule and what you need on each one.</p><button id="dlPdf">Download PDF</button></div>
 </div>
 <p class="status" id="sendStatus" role="status"></p>
 <div class="links" id="linkBox"><ul id="linkList"></ul></div>
@@ -393,10 +403,10 @@ body::before{z-index:-2}
 </section>
 <section class="card">
 <h2>About</h2>
-<p class="hint" style="margin:0">Finals Bestie keeps everything on your device. No account, no ads. Psst: pull down from the top of the screen. Built by Sergio Ibarra with help from Claude.</p>
+<p class="hint" style="margin:0">Finals Bestie keeps everything on your device. No account, no ads. Psst: pull down from the top of the screen. Idea from Sergio Ibarra. Built with Claude. Thanks!</p>
 </section>
 </div>
-<p class="small" style="text-align:center">Everything stays on your device. Nothing is sent anywhere unless you tap send. Built by Sergio Ibarra with help from Claude.</p>
+<p class="small" style="text-align:center">Everything stays on your device. Nothing is sent anywhere unless you tap send. Idea from Sergio Ibarra. Built with Claude. Thanks!</p>
 </div>
 
 <nav class="tabbar" aria-label="Sections">
@@ -418,7 +428,7 @@ const DAYS=[['MO','M'],['TU','T'],['WE','W'],['TH','R'],['FR','F'],['SA','S'],['
 const JS_DAY={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
 const TYPES={final:['Final','var(--red)'],exam:['Exam','var(--red)'],quiz:['Quiz','var(--violet)'],assignment:['Assignment','var(--blue)'],project:['Project','var(--green)'],lab:['Lab','var(--green)'],'no-class':['No class','var(--gray)'],other:['Other','var(--soft)']};
 const color=t=>(TYPES[t]||TYPES.other)[1];
-const newGrade=()=>({mode:'simple',now:'',fin:'',goal:'A',custom:'',cats:[{id:uid(),name:'Homework',w:'',s:''},{id:uid(),name:'Exams',w:'',s:''}],finW:''});
+const newGrade=()=>({mode:'simple',now:'',fin:'',goal:'',custom:'',cats:[{id:uid(),name:'Homework',w:'',s:''},{id:uid(),name:'Exams',w:'',s:''}],finW:''});
 
 /* ---------- state ---------- */
 let S={classes:[],
@@ -499,7 +509,7 @@ function renderTable(){
   <label class="nm">Class<input data-k="name" value="${esc(c.name)}" placeholder="EE 3420 Signals"></label>
   <label>Grade now %<input data-k="now" inputmode="decimal" value="${esc(det?(cur?r1(cur.now):''):g.now)}" placeholder="86" ${det?'disabled':''}></label>
   <label>Final worth %<input data-k="fin" inputmode="decimal" value="${esc(det?g.finW:g.fin)}" placeholder="25" ${det?'disabled':''}></label>
-  <label class="gol${g.goal==='%'?' wide':''}">Goal<span class="gl"><select data-k="goal">${LET.map(l=>`<option ${g.goal===l?'selected':''}>${l}</option>`).join('')}<option value="%" ${g.goal==='%'?'selected':''}>%</option></select>${g.goal==='%'?`<input data-k="custom" inputmode="decimal" value="${esc(g.custom)}" placeholder="85">`:''}</span></label>
+  <label class="gol${g.goal==='%'?' wide':''}">Goal<span class="gl"><select data-k="goal"><option value="" ${!g.goal?'selected':''}>Pick</option>${LET.map(l=>`<option ${g.goal===l?'selected':''}>${l}</option>`).join('')}<option value="%" ${g.goal==='%'?'selected':''}>%</option></select>${g.goal==='%'?`<input data-k="custom" inputmode="decimal" value="${esc(g.custom)}" placeholder="85">`:''}</span></label>
   <div class="nd">Need on final<span data-need>${needCell(c.id)}</span></div>
   <button class="x" data-del aria-label="Remove class">×</button>
   ${det?'<span class="tag" style="grid-column:1/-1">Using “by category” below</span>':''}</div>`}).join('')||'<p class="empty">Drop a syllabus above to get started.</p>';
@@ -555,7 +565,7 @@ $('gTable').addEventListener('click',e=>{
  if(e.target.hasAttribute('data-del')){const id=row.dataset.id;S.classes=S.classes.filter(c=>c.id!==id);delete S.grades[id];save();renderGrade();renderFinals();return}
  if(row.dataset.id!==S.gCls){S.gCls=row.dataset.id;save();document.querySelectorAll('#gTable .gr').forEach(r=>r.classList.toggle('sel',r===row));renderDetail()}
 });
-function addClassRow(){const c={id:uid(),name:'',date:'',start:'',end:'',loc:''};S.classes.push(c);S.gCls=c.id;gradeOf(c.id).goal='B';save();renderGrade();renderFinals();
+function addClassRow(){const c={id:uid(),name:'',date:'',start:'',end:'',loc:''};S.classes.push(c);S.gCls=c.id;save();renderGrade();renderFinals();
  const el=document.querySelector(`.gr[data-id="${c.id}"] [data-k=name]`);el&&el.focus()}
 $('addRow').onclick=()=>addClassRow();
 /* detail card events */
@@ -661,6 +671,7 @@ function renderCal(){
 $('wkPrev').onclick=()=>{wk=addDays(wk,-7);renderCal()};$('wkNext').onclick=()=>{wk=addDays(wk,7);renderCal()};
 
 /* ---------- syllabus reading (drop → fills everything in) ---------- */
+const USE_AI=false; // everything is read on the phone/computer itself (PDF text + on-device photo reader); no AI, no usage
 let statusId='status';
 const status=(m,err)=>{const el=$(statusId);el.textContent=m;el.className='status'+(err?' err':'')};
 const drop=$('drop');
@@ -679,6 +690,8 @@ $('file').onchange=e=>{statusId='status';handleFiles([...e.target.files],drop);e
 $('pasteBtn').onclick=()=>{$('pasteBox').hidden=!$('pasteBox').hidden;if(!$('pasteBox').hidden)$('paste').focus()};
 $('readPaste').onclick=async()=>{statusId='status';const t=$('paste').value;if(!t.trim())return status('Paste some text first.',true);const m=await readOne({text:t,label:'your text'});status(m+(m.startsWith('✓')?' Now add your grade now below.':''),!m.startsWith('✓'))};
 $('manualBtn').onclick=()=>addClassRow();
+$('camBtn').onclick=()=>$('cam').click();
+$('cam').onchange=e=>{statusId='status';handleFiles([...e.target.files],drop);e.target.value=''};
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('could not load '+src));document.head.appendChild(s)})}
 async function ocr(file){ // free, runs on the phone; used when Claude isn't available
  if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
@@ -754,7 +767,7 @@ async function askJSON(prompt,opts={}){
 /* reads one syllabus: Claude when the app runs inside Claude, otherwise the free on-phone reader */
 async function readOne({text='',image=null,label,cls=null}){
  let course='',f=null,parts=[],cuts=null,how='';
- if(sample){
+ if(USE_AI&&sample){
   try{
    status(`Reading ${label}…`);
    const opts={};if(image){const lim=await sample.limits?.().catch(()=>null);if(lim&&lim.images)opts.images=[image]}
@@ -781,13 +794,22 @@ ${text?'TEXT:\n'+text.slice(0,60000):'It is in the attached image.'}`,opts);
 }
 
 /* ---------- export ---------- */
+S.rem=S.rem||[{n:1,u:'weeks'},{n:1,u:'days'}];
+const remMin=r=>r.n*({hours:60,days:1440,weeks:10080}[r.u]||1440);
+function renderRem(){
+ $('remList').innerHTML=S.rem.map((r,i)=>`<div class="remrow" data-i="${i}"><select data-k="n" aria-label="How many">${Array.from({length:14},(_,k)=>`<option ${k+1===r.n?'selected':''}>${k+1}</option>`).join('')}</select><select data-k="u" aria-label="Days or weeks">${['hours','days','weeks'].map(u=>`<option value="${u}" ${u===r.u?'selected':''}>${r.n===1?u.slice(0,-1):u}</option>`).join('')}</select><span>before</span><button class="x" data-del aria-label="Remove reminder">×</button></div>`).join('')||'<p class="small" style="margin:0">No reminders.</p>';
+ $('addRem').hidden=S.rem.length>=5;
+}
+$('remList').addEventListener('change',e=>{const row=e.target.closest('.remrow');if(!row)return;const r=S.rem[row.dataset.i];r[e.target.dataset.k]=e.target.dataset.k==='n'?Number(e.target.value):e.target.value;save();renderRem()});
+$('remList').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;S.rem.splice(e.target.closest('.remrow').dataset.i,1);save();renderRem()});
+$('addRem').onclick=()=>{S.rem.push({n:3,u:'days'});save();renderRem()};
+renderRem();
 function buildEvents(){
  const ev=[];
  for(const c of finals()){
   const sn=shortName(c.name)||c.name||'Class',n=needFor(c.id);
   const desc=`Final exam · ${c.name||''}`+(n!=null?` · Finals Bestie: you need ${n}% for your goal`:'');
   ev.push({kind:'final',summary:`FINAL: ${sn}`,date:c.date,start:c.start||'',end:c.start?(c.end||addMin(c.start,150)):'',location:c.loc||'',desc});
-  if($('optStudy').checked)ev.push({kind:'study',summary:`Start studying: ${sn} final in 1 week`,date:addDays(c.date,-7),start:'',end:'',location:'',desc:'Heads-up from Finals Bestie'+(n!=null?` · you need ${n}%`:'')});
  }
  return ev;
 }
@@ -804,7 +826,7 @@ function buildIcs(){
   else L.push('DTSTART;VALUE=DATE:'+dt(e.date),'DTEND;VALUE=DATE:'+dt(addDays(e.date,1)),'TRANSP:TRANSPARENT');
   if(e.location)L.push('LOCATION:'+icsEsc(e.location));
   L.push('DESCRIPTION:'+icsEsc(e.desc));
-  if($('optRemind').checked&&e.kind==='final')L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.summary),'TRIGGER:'+(e.start?'-P1D':'-PT12H'),'END:VALARM');
+  if(e.kind==='final')for(const r of S.rem)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.summary+' in '+r.n+' '+(r.n===1?r.u.slice(0,-1):r.u)),'TRIGGER:-P'+(r.u==='hours'?'T'+r.n+'H':r.u==='weeks'?r.n+'W':r.n+'D'),'END:VALARM');
   L.push('END:VEVENT');
  }
  L.push('END:VCALENDAR');return L.map(fold).join('\r\n');
@@ -859,7 +881,7 @@ async function pushAll(server,tool,makeInput,label){
 $('toGoogle').onclick=async()=>{
  const done=await pushAll('Google Calendar','create_event',e=>{
   const o={summary:e.summary,description:e.desc,timeZone:TZ};if(e.location)o.location=e.location;
-  if(e.start){o.startTime=`${e.date}T${e.start}:00`;o.endTime=`${e.date}T${e.end}:00`;if($('optRemind').checked)o.overrideReminders=[{method:'popup',minutes:1440}]}
+  if(e.start){o.startTime=`${e.date}T${e.start}:00`;o.endTime=`${e.date}T${e.end}:00`;if(S.rem.length)o.overrideReminders=S.rem.slice(0,5).map(r=>({method:'popup',minutes:Math.min(40320,remMin(r))}))}
   else{o.allDay=true;o.startTime=`${e.date}T00:00:00`;o.endTime=`${addDays(e.date,1)}T00:00:00`;o.availability='AVAILABILITY_FREE'}
   return o},'Google Calendar');
  if(!done)showLinks('g');};
@@ -900,7 +922,7 @@ $('skins').addEventListener('click',e=>{const b=e.target.closest('.skin');if(b){
  const pull=$('pull'),wrap=document.querySelector('.wrap'),root=document.documentElement;
  let y0=null,p=0,busy=false;
  // stage by how far you pull: 0 peek · 1 slight · 2 medium · 3 long (too far = falls on release)
- const STAGES=[0,55,110,160],TOO_FAR=215;
+ const STAGES=[0,28,62,100],TOO_FAR=140;
  const stageOf=v=>v>=STAGES[3]?3:v>=STAGES[2]?2:v>=STAGES[1]?1:0;
  function set(v){
   p=v;root.style.setProperty('--pull',v+'px');pull.dataset.s=stageOf(v);

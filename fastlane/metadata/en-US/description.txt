@@ -9,7 +9,7 @@ KNOW YOUR NUMBER
 • Break your grade down by category (homework, labs, exams) for a more exact answer. Extra credit over 100% counts.
 
 DROP YOUR SYLLABUS
-• Drop in a syllabus PDF, a photo, or paste the text.
+• Drop in a syllabus PDF, scan it with your camera, or paste the text. It is read right on your phone. No AI, nothing uploaded.
 • Finals Bestie finds the final exam date, time and room, plus the grade weights, and fills them in for you.
 • Tell it how many classes you're taking and drop each syllabus into its own slot.
 
@@ -17,7 +17,7 @@ YOUR FINALS WEEK, TO SCALE
 • A week calendar like the one in your email app: times down the side, and each exam box as long as the exam.
 • Each final shows the score you need right on it.
 • Send your finals to your calendar with a .ics file, or save a PDF of your schedule.
-• Optional "start studying" heads-up one week before each final, and a reminder the day before.
+• Pick your own reminders: hours, days or weeks before each final.
 
 MADE FOR YOU
 • Six cozy looks: Cozy, Midnight, Blush, Sky, Graphite and Silver.
@@ -26,4 +26,4 @@ MADE FOR YOU
 
 The math: needed = (goal − grade now × (1 − final weight)) ÷ final weight. Some classes have extra rules, like a final that replaces your lowest exam, so check your syllabus too.
 
-Built by a college student, with help from Claude.
+Idea from Sergio Ibarra. Built with Claude.

@@ -26,9 +26,9 @@ In "by category" mode, your current grade is the weighted average of the parts t
 
 Some classes have extra rules (the final replaces your lowest exam, you must pass the final, curves). Check your syllabus.
 
-## AI syllabus reading
+## Syllabus reading (no AI)
 
-When the page is opened inside Claude, it shows a **"Read it with Claude"** button that reads the syllabus (even a photo), pulls out the dates, meeting times and grade weights, and can add events straight to a connected Google Calendar or Outlook. On GitHub Pages it uses free tools that run on your own phone instead: a built-in finder for dates and grade weights, and [Tesseract.js](https://tesseract.projectnaptha.com/) to read text out of photos. So it never costs anything.
+No AI is used anywhere. Syllabi are read on your own phone or computer: PDF text with PDF.js, photos and camera scans with [Tesseract.js](https://tesseract.projectnaptha.com/), and a built-in finder for the final's date, time, room and grade weights. Nothing is uploaded and it never costs anything.
 
 ## Themes
 
@@ -60,4 +60,4 @@ It's one file. Open `index.html` in a browser, or use the GitHub Pages link.
 
 ## Credits
 
-Built by Sergio Ibarra with help from Claude (Anthropic). Uses [PDF.js](https://mozilla.github.io/pdf.js/) and [jsPDF](https://github.com/parallax/jsPDF).
+Idea from Sergio Ibarra. Built with Claude (Anthropic). Thanks! Uses [PDF.js](https://mozilla.github.io/pdf.js/) and [jsPDF](https://github.com/parallax/jsPDF).
