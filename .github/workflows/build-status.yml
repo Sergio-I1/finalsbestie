@@ -1,0 +1,31 @@
+# Asks Apple what state each uploaded build is in (processing, ready to test, missing compliance, invalid…).
+name: Build status
+on: workflow_dispatch
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Apple
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          pip install --quiet pyjwt cryptography
+          python3 - <<'PY'
+          import jwt,time,os,re,textwrap,urllib.request,json
+          body=re.sub(r"[^A-Za-z0-9+/=]","",re.sub(r"-----(BEGIN|END)[^-]*-----","",os.environ["P8"]))
+          key="-----BEGIN PRIVATE KEY-----\n"+"\n".join(textwrap.wrap(body,64))+"\n-----END PRIVATE KEY-----\n"
+          tok=jwt.encode({"iss":os.environ["ISS"].strip(),"iat":int(time.time()),"exp":int(time.time())+600,"aud":"appstoreconnect-v1"},key,algorithm="ES256",headers={"kid":os.environ["KID"].strip(),"typ":"JWT"})
+          def get(p):
+              return json.load(urllib.request.urlopen(urllib.request.Request("https://api.appstoreconnect.apple.com"+p,headers={"Authorization":"Bearer "+tok})))
+          app=get("/v1/apps?filter[bundleId]=io.github.sergioi1.finalsbestie")["data"][0]["id"]
+          d=get(f"/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=6&include=buildBetaDetail,preReleaseVersion")
+          inc={(x["type"],x["id"]):x for x in d.get("included",[])}
+          for b in d["data"]:
+              a=b["attributes"];bd=inc.get(("buildBetaDetails",b["relationships"]["buildBetaDetail"]["data"]["id"]),{}).get("attributes",{})
+              print(f'build {a["version"]}: processing={a["processingState"]} expired={a["expired"]} encryptionAnswered={a.get("usesNonExemptEncryption")} internalTesting={bd.get("internalBuildState")} uploaded={a["uploadedDate"]}')
+          for g in get(f"/v1/apps/{app}/betaGroups")["data"]:
+              ga=g["attributes"];print(f'group "{ga["name"]}": internal={ga["isInternalGroup"]} hasAccessToAllBuilds={ga.get("hasAccessToAllBuilds")}')
+              print("  builds in group:",[x["attributes"]["version"] for x in get(f'/v1/betaGroups/{g["id"]}/builds?limit=5')["data"]])
+          PY
