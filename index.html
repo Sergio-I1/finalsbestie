@@ -176,6 +176,8 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 @media(prefers-reduced-motion:reduce){.pull.fall #panda,.pull.pop #panda,.pull[data-s="3"] #phead{animation:none}}
 .welcome[hidden]{display:none}
 .welcome{display:block;width:100%;border-radius:18px;border:1.5px solid var(--outline);margin:0 0 14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hdr{display:block;width:100%;max-width:620px;margin:0 auto;border-radius:24px;border:1.5px solid var(--outline);box-shadow:var(--shadow)}
 /* themes */
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .skin{display:grid;gap:10px;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--base);color:var(--ink);text-align:left;min-height:0;position:relative;overflow:hidden;isolation:isolate}
@@ -247,13 +249,11 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 </svg>
 </div>
 <div class="wrap">
-<header class="top"><h1>Finals <span class="sw">Bestie</span></h1>
-<p class="lead">Know what you need on your final, and see your whole finals week.</p></header>
+<header class="top"><h1 class="sr">Finals Bestie</h1><img class="hdr" src="header.jpg" alt="Finals Bestie: four friends studying together with coffee"></header>
 
 <!-- ================= GRADE ================= -->
 <div class="view" id="viewGrade">
 <section class="card">
-<img class="welcome" id="welcome" src="welcome.jpg" alt="Four friends studying together with coffee">
 <div class="drop big" id="drop" tabindex="0" role="button" aria-label="Drop your syllabus">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
 <strong>Drop your syllabus</strong>
@@ -472,7 +472,7 @@ function renderTable(){
   ${det?'<span class="tag" style="grid-column:1/-1">Using “by category” below</span>':''}</div>`}).join('')||'<p class="empty">Drop a syllabus above to get started.</p>';
 }
 function refreshNeeds(){document.querySelectorAll('#gTable .gr').forEach(r=>{r.querySelector('[data-need]').innerHTML=needCell(r.dataset.id)})}
-function renderGrade(){$('tableCard').hidden=!S.classes.length;$('welcome').hidden=!!S.classes.length;renderTable();renderDetail()}
+function renderGrade(){$('tableCard').hidden=!S.classes.length;renderTable();renderDetail()}
 function renderDetail(){
  const g=G();$('detailCard').hidden=!g;if(!g)return;
  const c=S.classes.find(x=>x.id===S.gCls);

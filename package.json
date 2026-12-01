@@ -4,7 +4,7 @@
   "private": true,
   "description": "Finals Bestie: what you need on your final + syllabus dates on your calendar",
   "scripts": {
-    "build": "rm -rf www && mkdir -p www && cp index.html manifest.webmanifest icon-180.png icon-512.png icon-1024.png welcome.jpg www/",
+    "build": "rm -rf www && mkdir -p www && cp index.html manifest.webmanifest icon-180.png icon-512.png icon-1024.png header.jpg www/",
     "ios:sync": "npm run build && npx cap sync ios",
     "ios:open": "npx cap open ios"
   },
