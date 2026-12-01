@@ -4,7 +4,7 @@
   "webDir": "www",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#0b1633",
+    "backgroundColor": "#f6efe4",
     "scheme": "Finals Bestie"
   }
 }

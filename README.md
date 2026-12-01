@@ -1,5 +1,7 @@
 # Finals Bestie
 
+![Finals Bestie](banner.jpg)
+
 **"What grade are you shooting for, bestie?"**
 
 Finals Bestie is a free web app for college students. It does two things:
@@ -30,7 +32,7 @@ When the page is opened inside Claude, it shows a **"Read it with Claude"** butt
 
 ## Themes
 
-Five looks, picked on the **Style** tab: Midnight (dark blue), Blush (light pink), Sky (cyan / light blue), Graphite (dark grey / black) and Silver. Each one is a soft blended colour background with glassy cards, like a modern school or PTA site.
+A cozy, lofi-study look: cream paper, soft pastels and warm ink outlines. Six themes on the **Style** tab: Cozy (default), Midnight, Blush, Sky, Graphite and Silver. Pull down from the top of the screen to meet the panda: its face changes the farther you pull, and if you pull too far it falls and pops back up.
 
 ## Put it on your phone
 
