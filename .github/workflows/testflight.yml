@@ -50,12 +50,17 @@ jobs:
           ISS: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          missing=""
-          [ -z "$TEAM" ] && missing="$missing APPLE_TEAM_ID"
-          [ -z "$KID" ] && missing="$missing ASC_KEY_ID"
-          [ -z "$ISS" ] && missing="$missing ASC_ISSUER_ID"
-          [ -z "$P8" ] && missing="$missing ASC_KEY_P8"
-          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing (see the top of this file)"; exit 1; fi
+          t(){ printf '%s' "$1" | tr -d '[:space:]'; }
+          TEAM=$(t "$TEAM"); KID=$(t "$KID"); ISS=$(t "$ISS")
+          for v in "$TEAM" "$KID" "$ISS"; do [ -n "$v" ] && echo "::add-mask::$v"; done
+          bad=""
+          [ ${#TEAM} -eq 10 ] || bad="$bad APPLE_TEAM_ID(should be 10 characters, is ${#TEAM})"
+          [ ${#KID} -eq 10 ] || bad="$bad ASC_KEY_ID(should be 10 characters, is ${#KID})"
+          [ ${#ISS} -eq 36 ] || bad="$bad ASC_ISSUER_ID(should be 36 characters, is ${#ISS})"
+          [ -n "$P8" ] || bad="$bad ASC_KEY_P8(empty)"
+          if [ -n "$bad" ]; then echo "::error::Check these secrets:$bad"; exit 1; fi
+          echo "TEAM=$TEAM" >> "$GITHUB_ENV"; echo "KID=$KID" >> "$GITHUB_ENV"; echo "ISS=$ISS" >> "$GITHUB_ENV"
+          echo "Secrets look the right shape."
 
       - name: Write the API key
         env:
@@ -74,11 +79,7 @@ jobs:
           ' "$RUNNER_TEMP/keys/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/keys/AuthKey.p8"
 
-      - name: Archive
-        env:
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          KID: ${{ secrets.ASC_KEY_ID }}
-          ISS: ${{ secrets.ASC_ISSUER_ID }}
+      - name: Archive (unsigned; signing happens at upload)
         run: |
           set -o pipefail
           xcodebuild archive \
@@ -87,21 +88,14 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/FinalsBestie.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
-            -authenticationKeyID "$KID" \
-            -authenticationKeyIssuerID "$ISS" \
             DEVELOPMENT_TEAM="$TEAM" \
-            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*signing|ARCHIVE (SUCCEEDED|FAILED)" || true
+            | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
           test -d "$RUNNER_TEMP/FinalsBestie.xcarchive" || { echo "::error::Archive failed, see the log artifact"; exit 1; }
 
       - name: Sign and upload to TestFlight
-        env:
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          KID: ${{ secrets.ASC_KEY_ID }}
-          ISS: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
           sed "s/__TEAM_ID__/$TEAM/" ios/ci/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
