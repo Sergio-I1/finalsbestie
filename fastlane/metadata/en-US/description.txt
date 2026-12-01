@@ -1,0 +1,28 @@
+What grade are you shooting for, bestie?
+
+Finals Bestie tells you exactly what you need on each final exam, and lays out your whole finals week so nothing sneaks up on you.
+
+KNOW YOUR NUMBER
+• Add each class, your grade right now, and how much the final is worth.
+• Pick your goal (A, B, C, D or any percent) and see the score you need on the final.
+• See every letter grade at once: what you need, what's already locked in, and what's out of reach.
+• Break your grade down by category (homework, labs, exams) for a more exact answer. Extra credit over 100% counts.
+
+DROP YOUR SYLLABUS
+• Drop in a syllabus PDF, a photo, or paste the text.
+• Finals Bestie finds the final exam date, time and room, plus the grade weights, and fills them in for you.
+• Tell it how many classes you're taking and drop each syllabus into its own slot.
+
+YOUR FINALS WEEK, TO SCALE
+• A week calendar like the one in your email app: times down the side, and each exam box as long as the exam.
+• Each final shows the score you need right on it.
+• Send your finals to your calendar with a .ics file, or save a PDF of your schedule.
+• Optional "start studying" heads-up one week before each final, and a reminder the day before.
+
+MADE FOR YOU
+• Five looks: Midnight, Blush, Sky, Graphite and Silver.
+• No account, no ads, no tracking. Everything stays on your phone.
+
+The math: needed = (goal − grade now × (1 − final weight)) ÷ final weight. Some classes have extra rules, like a final that replaces your lowest exam, so check your syllabus too.
+
+Built by a college student, with help from Claude.
