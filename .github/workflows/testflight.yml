@@ -95,6 +95,26 @@ jobs:
             | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
           test -d "$RUNNER_TEMP/FinalsBestie.xcarchive" || { echo "::error::Archive failed, see the log artifact"; exit 1; }
 
+      - name: Test the API key with Apple
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || python3 -m pip install --quiet pyjwt cryptography
+          python3 - <<'PY'
+          import jwt,time,os,urllib.request,json,sys
+          key=open(os.environ["RUNNER_TEMP"]+"/keys/AuthKey.p8").read()
+          try:
+              tok=jwt.encode({"iss":os.environ["ISS"],"iat":int(time.time()),"exp":int(time.time())+600,"aud":"appstoreconnect-v1"},key,algorithm="ES256",headers={"kid":os.environ["KID"],"typ":"JWT"})
+          except Exception as e:
+              sys.exit(f"::error::The .p8 text is not a valid Apple key ({e}). Re-paste ASC_KEY_P8.")
+          req=urllib.request.Request("https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]=io.github.sergioi1.finalsbestie",headers={"Authorization":"Bearer "+tok})
+          try:
+              d=json.load(urllib.request.urlopen(req))
+              print("Apple accepted the key. Apps found for this bundle ID:",len(d.get("data",[])))
+              if not d.get("data"): sys.exit("::error::Key works, but no App Store Connect app uses io.github.sergioi1.finalsbestie.")
+          except urllib.error.HTTPError as e:
+              msg={401:"Apple rejected the key: ASC_KEY_ID does not match the .p8 file, or ASC_ISSUER_ID is wrong.",403:"The key works but its role is too low. Make an Admin key."}.get(e.code,"HTTP "+str(e.code))
+              sys.exit("::error::"+msg)
+          PY
+
       - name: Sign and upload to TestFlight
         run: |
           set -o pipefail
