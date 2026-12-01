@@ -32,7 +32,7 @@ No AI is used anywhere. Syllabi are read on your own phone or computer: PDF text
 
 ## Themes
 
-A cozy, lofi-study look: cream paper, soft pastels and warm ink outlines. Eight themes on the **Style** tab, each with its own background: Cozy (doodles), Midnight (night desk), Blush (pink café), Sky (clouds), Picnic (park), Lavender (dorm room), Graphite and Silver. Pull down from the top of the screen to meet the panda: its face changes the farther you pull, and if you pull too far it falls and pops back up.
+A cozy, lofi-study look: cream paper, soft pastels and warm ink outlines. Six themes on the **Style** tab, each with its own background: Cozy (doodles), Midnight (night desk), Blush (pink café), Sky (clouds), Picnic (park) and Lavender (dorm room). Pull down from the top of the screen to meet the panda: its face changes the farther you pull, and if you pull too far it falls and pops back up.
 
 ## Put it on your phone
 

@@ -965,7 +965,7 @@ function showLinks(which){
 $('gLinks').onclick=()=>showLinks('g');$('oLinks').onclick=()=>showLinks('o');
 
 /* ---------- skins ---------- */
-const SKINS=[['cozy','Cozy','#f6efe4'],['navy','Midnight','#1e2540'],['pink','Blush','#f9ece9'],['cyan','Sky','#eaf3f5'],['picnic','Picnic','#eef5ea'],['lavender','Lavender','#efeaf7'],['charcoal','Graphite','#24222a'],['silver','Silver','#efede9']];
+const SKINS=[['cozy','Cozy','#f6efe4'],['navy','Midnight','#1e2540'],['pink','Blush','#f9ece9'],['cyan','Sky','#eaf3f5'],['picnic','Picnic','#eef5ea'],['lavender','Lavender','#efeaf7']];
 function applySkin(k){const s=SKINS.find(x=>x[0]===k)||SKINS[0];document.documentElement.dataset.skin=s[0];
  document.querySelector('meta[name=theme-color]').setAttribute('content',s[2]);S.skin=s[0];
  $('skins').innerHTML=SKINS.map(([key,name])=>`<button class="skin" data-skin="${key}" aria-pressed="${key===s[0]}"><strong>${name}</strong><div class="mini"><i></i><i></i><span class="pill">Join</span></div><div class="dots"><span style="background:var(--b1)"></span><span style="background:var(--b5)"></span><span style="background:var(--btn)"></span><span style="background:var(--hl)"></span></div></button>`).join('');
@@ -974,8 +974,15 @@ $('shareBtn').onclick=async()=>{
  const url='https://sergio-i1.github.io/finalsbestie/',text='Finals Bestie tells you what you need on your final and lays out your finals week.';
  const st=$('shareStatus');
  try{
-  if(window.Capacitor?.isNativePlatform?.()){await Capacitor.Plugins.Share.share({title:'Finals Bestie',text,url});return}
-  if(navigator.share){await navigator.share({title:'Finals Bestie',text,url});return}
+  const pic=await fetch('img/share.jpg').then(r=>r.blob()).catch(()=>null); // a picture makes the share sheet show a preview up top
+  if(window.Capacitor?.isNativePlatform?.()){
+   const {Filesystem,Share}=Capacitor.Plugins;let files;
+   if(pic){try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(pic)});files=[(await Filesystem.writeFile({path:'Finals-Bestie.jpg',data:b64,directory:'CACHE'})).uri]}catch(e){}}
+   await Share.share({title:'Finals Bestie',text:text+' '+url,url,files,dialogTitle:'Share Finals Bestie'});return}
+  if(navigator.share){
+   const f=pic&&new File([pic],'Finals-Bestie.jpg',{type:'image/jpeg'});
+   if(f&&navigator.canShare?.({files:[f]})){await navigator.share({title:'Finals Bestie',text:text+' '+url,files:[f]});return}
+   await navigator.share({title:'Finals Bestie',text,url});return}
   await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url;
  }catch(e){if(e?.name!=='AbortError')st.textContent='Here is the link: '+url}
 };
