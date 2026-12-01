@@ -1,4 +1,4 @@
-# Builds the iPhone app with the newest stable Xcode on a macOS 26 runner and uploads it to TestFlight.
+# Builds the iPhone app with Xcode 27 (iOS 27 SDK, required by Apple from April 2027) on GitHub's xcode-27 runner and uploads it to TestFlight.
 # Runs on every push to main that changes the app, or by hand from the Actions tab ("Run workflow").
 # Needs 4 repository secrets (Settings → Secrets and variables → Actions):
 #   APPLE_TEAM_ID   your 10-character Team ID (developer.apple.com → Membership)
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

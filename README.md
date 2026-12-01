@@ -32,12 +32,12 @@ No AI is used anywhere. Syllabi are read on your own phone or computer: PDF text
 
 ## Themes
 
-A cozy, lofi-study look: cream paper, soft pastels and warm ink outlines. Six themes on the **Style** tab: Cozy (default), Midnight, Blush, Sky, Graphite and Silver. Pull down from the top of the screen to meet the panda: its face changes the farther you pull, and if you pull too far it falls and pops back up.
+A cozy, lofi-study look: cream paper, soft pastels and warm ink outlines. Eight themes on the **Style** tab, each with its own background: Cozy (doodles), Midnight (night desk), Blush (pink café), Sky (clouds), Picnic (park), Lavender (dorm room), Graphite and Silver. Pull down from the top of the screen to meet the panda: its face changes the farther you pull, and if you pull too far it falls and pops back up.
 
 ## Put it on your phone
 
 - **Right now, free:** open the site in Safari → Share → **Add to Home Screen**.
-- **iPhone app (TestFlight → App Store):** the `ios/` folder is a real iOS app (Capacitor 8, Swift Package Manager). GitHub Actions builds it on a **macOS 26** runner with the **newest stable Xcode** and uploads it to TestFlight, so no Mac is needed. Apple has required Xcode 26 / the iOS 26 SDK for uploads since April 28, 2026.
+- **iPhone app (TestFlight → App Store):** the `ios/` folder is a real iOS app (Capacitor 8, Swift Package Manager). GitHub Actions builds it on GitHub's **xcode-27** runner (Xcode 27, iOS 27 SDK) and uploads it to TestFlight, so no Mac is needed. Apple has required Xcode 26 / the iOS 26 SDK for uploads since April 28, 2026.
 
 ### One-time setup (about 10 minutes)
 1. **Register the app ID:** [developer.apple.com → Identifiers](https://developer.apple.com/account/resources/identifiers/list) → **+** → App IDs → App → Bundle ID (explicit): `io.github.sergioi1.finalsbestie`, description "Finals Bestie".
