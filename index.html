@@ -152,6 +152,14 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 .sdrop svg{width:24px;height:24px;stroke:var(--btn);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sdrop strong{display:inline;font:700 15px Nunito,sans-serif}
 .slot .acts{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:center}
+.meet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.meet .ml{font:700 13px Nunito,sans-serif;color:var(--muted,inherit);opacity:.8}
+.dchips{display:flex;gap:4px}
+.dchip{min-width:34px;height:32px;padding:0 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:700 13px Nunito,sans-serif;cursor:pointer}
+.dchip[aria-pressed=true]{background:var(--c,var(--btn));border-color:var(--c,var(--btn));color:#fff}
+.meet input[type=time]{width:auto;min-width:110px;padding:6px 8px}
+.mnote{margin:-2px 0 0;font-size:12.5px;opacity:.7;text-align:center}
+.srcb{font:700 11px Nunito,sans-serif;padding:2px 7px;border-radius:999px;border:1px solid var(--line);opacity:.8}
 .sf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:600px){.sf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* pull-down panda */
@@ -599,14 +607,15 @@ const span=(a,b)=>{const A=niceT(a),B=niceT(b);return A.slice(-2)===B.slice(-2)?
 let wk=null;
 
 const openSlots=new Set();let pendingSlot=null;
+const meetRow=c=>`<div class="meet"><span class="ml">${c.date?'Class meets':'Or tap when class meets'}</span><div class="dchips">${[...DORD].map(d=>`<button type="button" class="dchip" data-day="${d}" aria-pressed="${(c.days||'').includes(d)}">${DLAB[d]}</button>`).join('')}</div><input type="time" data-k="mt" value="${esc(c.mt||'')}" aria-label="Class start time"></div>${!c.date?`<p class="mnote">${schedTerm()?`I’ll look up the final on the ${SCHED.short} ${schedTerm().term} finals schedule.`:'Pick days and a start time.'}</p>`:''}`;
 function renderFinals(){
  $('setup').hidden=S.classes.length>0;$('addFin').hidden=!S.classes.length;
  $('finList').innerHTML=S.classes.map((c,i)=>{const open=openSlots.has(c.id);
   return`<div class="slot" data-id="${c.id}" style="--c:${clsColor(c.id)}">
   <div class="shead"><input data-k="name" value="${esc(c.name)}" placeholder="Class ${i+1} name (EE 3420…)" aria-label="Class name"><button class="x" data-del aria-label="Remove class">×</button></div>
-  ${c.date&&!open?`<div class="sum"><b>Final</b>${esc(nice(c.date))}${c.start?' · '+esc(span(c.start,c.end||addMin(c.start,150))):''}${c.loc?' · '+esc(c.loc):''}<button class="link" data-edit>Edit</button></div>`:''}
-  ${!c.date?`<div class="drop sdrop" data-sdrop tabindex="0" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><span><strong>Drop syllabus</strong> to get the final</span></div><div class="acts"><button class="link" data-edit>${open?'Hide':'Or type the final in'}</button></div>`:''}
-  ${open?`<div class="sf"><label>Final date<input type="date" data-k="date" value="${esc(c.date)}"></label><label>Starts<input type="time" data-k="start" value="${esc(c.start)}"></label><label>Ends<input type="time" data-k="end" value="${esc(c.end)}"></label><label>Room<input data-k="loc" value="${esc(c.loc)}" placeholder="RFM 3220"></label></div>${c.date?'<div class="acts"><button class="link" data-edit>Done</button><button class="link" data-pick>Drop a different syllabus</button></div>':''}`:''}
+  ${c.date&&!open?`<div class="sum"><b>Final</b>${esc(nice(c.date))}${c.start?' · '+esc(span(c.start,c.end||addMin(c.start,150))):''}${c.loc?' · '+esc(c.loc):''}${c.src?`<span class="srcb">${esc(SCHED?.short||'school')} schedule</span>`:''}<button class="link" data-edit>Edit</button></div>`:''}
+  ${!c.date?`<div class="drop sdrop" data-sdrop tabindex="0" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><span><strong>Drop syllabus</strong> to get the final</span></div>${meetRow(c)}<div class="acts"><button class="link" data-edit>${open?'Hide':'Or type the final in'}</button></div>`:''}
+  ${open?`<div class="sf"><label>Final date<input type="date" data-k="date" value="${esc(c.date)}"></label><label>Starts<input type="time" data-k="start" value="${esc(c.start)}"></label><label>Ends<input type="time" data-k="end" value="${esc(c.end)}"></label><label>Room<input data-k="loc" value="${esc(c.loc)}" placeholder="RFM 3220"></label></div>${c.date?meetRow(c):''}${c.date?'<div class="acts"><button class="link" data-edit>Done</button><button class="link" data-pick>Drop a different syllabus</button></div>':''}`:''}
   </div>`}).join('');
  wk=null;renderCal();
 }
@@ -615,12 +624,15 @@ $('howMany').addEventListener('click',e=>{const n=Number(e.target.dataset?.n);if
 $('finList').addEventListener('change',e=>{
  const row=e.target.closest('.slot');if(!row||!e.target.dataset.k)return;const c=S.classes.find(x=>x.id===row.dataset.id);
  c[e.target.dataset.k]=e.target.value;
+ if(['date','start','end'].includes(e.target.dataset.k))c.src='';
+ if(e.target.dataset.k==='mt'){save();if(c.src)c.date='';applyLookup(c);return}
  if(e.target.dataset.k==='start'&&c.start&&(!c.end||c.end<=c.start)){c.end=addMin(c.start,150);row.querySelector('[data-k=end]').value=c.end}
  if(e.target.dataset.k==='date')wk=c.date?monday(c.date):null;
  save();if(e.target.dataset.k==='name')renderGrade();renderCal();
 });
 $('finList').addEventListener('click',e=>{
  const row=e.target.closest('.slot');if(!row)return;const id=row.dataset.id;
+ const dc=e.target.closest('[data-day]');if(dc){const c=S.classes.find(x=>x.id===id),d=dc.dataset.day;c.days=normDays((c.days||'').includes(d)?(c.days||'').replace(d,''):(c.days||'')+d);dc.setAttribute('aria-pressed',c.days.includes(d));save();if(c.src)c.date='';if(c.mt)applyLookup(c);return}
  if(e.target.hasAttribute('data-del')){S.classes=S.classes.filter(c=>c.id!==id);delete S.grades[id];openSlots.delete(id);save();renderFinals();renderGrade();return}
  if(e.target.hasAttribute('data-edit')){openSlots.has(id)?openSlots.delete(id):openSlots.add(id);renderFinals();return}
  if(e.target.closest('[data-sdrop]')||e.target.hasAttribute('data-pick')){pendingSlot=id;$('file3').click()}
@@ -848,14 +860,77 @@ ${text?'TEXT:\n'+text.slice(0,60000):'It is in the attached image.'}`,opts);
   course=(text.match(/\b[A-Z]{2,4}\s?\d{4}\b[^\n]{0,40}/)||[''])[0].trim();f=findFinal(text);parts=parseWeights(text);
  }
  let tba=false;if(f&&f.tba){tba=true;f=null}
+ let via=null,mt=null;
+ if(!f){mt=findMeeting(text);via=mt&&lookupFinal(mt.days,mt.start);if(via)f={date:via.date,start:via.start,end:via.end,loc:''}}
  if(!f&&!parts.length)return`${label}: couldn’t find the final or grade weights. Add the class by hand.`;
  const c=cls?S.classes.find(x=>x.id===cls)||targetClass(course):targetClass(course);if(!c.name&&course)c.name=String(course).slice(0,60);
+ if(mt){c.days=mt.days;c.mt=mt.start}c.src=via?via.how:'';
  if(f){c.date=f.date;if(f.start){c.start=f.start;c.end=f.end||addMin(f.start,150)}if(f.loc)c.loc=f.loc;wk=monday(f.date)}
  if(cuts)for(const l of LET){const v=num(cuts[l]);if(v!=null)S.cuts[l]=v}
  setWeights(c,parts);S.gCls=c.id;save();renderGrade();renderFinals();
- return`✓ ${shortName(c.name)||c.name}${f?` final ${nice(f.date)}${f.start?', '+niceT(f.start):''}`:tba?' (syllabus says the final follows the school’s finals schedule. Type the date in.)':' (no final date in it. Type the date in.)'}`;
+ return`✓ ${shortName(c.name)||c.name}${f?` final ${nice(f.date)}${f.start?', '+niceT(f.start):''}${via?` (not in the syllabus, so I used the ${via.how}: class meets ${[...mt.days].map(d=>DLAB[d]).join('')} ${niceT(mt.start)})`:''}`:tba?' (syllabus says the final follows the school’s finals schedule. Type the date in.)':' (no final date in it. Type the date in.)'}`;
 }
 
+
+/* ---------- school finals schedule (TXST) ----------
+   Many syllabi don't list the final. Schools post one schedule based on when a class meets
+   (MW 2:00 → Wed Dec 9, 2:00–4:30). The app keeps a copy and checks GitHub for a newer one each time it opens. */
+var SCHED=null;
+async function loadSched(){
+ try{const c=JSON.parse(localStorage.getItem('fbSched')||'null');if(c&&c.terms)SCHED=c}catch(e){}
+ for(const u of ['schedules/txst.json','https://sergio-i1.github.io/finalsbestie/schedules/txst.json']){
+  try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const j=await r.json();
+   if(j&&j.terms&&(!SCHED||String(j.updated)>=String(SCHED.updated))){SCHED=j;try{localStorage.setItem('fbSched',JSON.stringify(j))}catch(e){}}}catch(e){}
+ }
+ renderFinals();
+}
+function schedTerm(){if(!SCHED)return null;const t=addDays(fd(new Date()),-3);return SCHED.terms.filter(x=>x.last>=t).sort((a,b)=>a.first<b.first?-1:1)[0]||null}
+var DORD='MTWRFS',DLAB={M:'M',T:'Tu',W:'W',R:'Th',F:'F',S:'Sa'};
+const mins=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m};
+function normDays(s){
+ let t=String(s).toLowerCase().replace(/\band\b/g,' ');
+ t=t.replace(/saturday|sat/g,'S').replace(/thursday|thurs|thur|thu|th/g,'R').replace(/tuesday|tues|tue|tu/g,'T').replace(/monday|mon/g,'M').replace(/wednesday|wed/g,'W').replace(/friday|fri/g,'F');
+ t=t.replace(/[^a-zA-Z]/g,'').toUpperCase();
+ if(!/^[MTWRFS]{1,5}$/.test(t)||new Set(t).size!==t.length)return'';
+ return[...t].sort((a,b)=>DORD.indexOf(a)-DORD.indexOf(b)).join('');
+}
+function lookupFinal(days,start){
+ const t=schedTerm();if(!t||!days||!start)return null;const d=normDays(days),how=`${SCHED.short} ${t.term} finals schedule`;
+ let r=t.rows.find(r=>r[0]===d&&r[1]===start);
+ if(!r){const near=t.rows.filter(r=>r[0]===d).map(r=>[Math.abs(mins(r[1])-mins(start)),r]).sort((a,b)=>a[0]-b[0])[0];if(near&&near[0]<=20)r=near[1]}
+ if(r)return{date:r[3],start:r[4],end:r[5],how};
+ const n=(t.nonstandard||[]).find(n=>start>=n[0]&&start<=n[1]);
+ return n?{date:n[2],start:n[3],end:n[4],how,odd:true}:null;
+}
+function findMeeting(text){ // "MW 2:00-3:20 PM", "TTh 9:30am", "Mon/Wed 2pm", "Tuesday and Thursday 11:00"
+ const DW='(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|tuth|tth|tu|th|[mtwrfs]{1,4})';
+ const re=new RegExp('\\b('+DW+'(?:\\s*(?:\\/|,|&|and|-)?\\s*'+DW+'){0,4})\\.?\\s*(?:from\\s+|at\\s+|@\\s*|:\\s*|\\|\\s*)?(\\d{1,2})(?::(\\d{2}))?\\s*(a\\.?m\\.?|p\\.?m\\.?)?','gi');
+ let best=null;
+ for(const line of text.split(/\n+/)){
+  if(/office|final|exam|quiz|due|deadline/i.test(line))continue;
+  const bonus=(/class|lecture|meet|meeting|time|section|days/i.test(line)?2:0)-(/\blab\b|recitation|tutor/i.test(line)?2:0);
+  for(const m of line.matchAll(re)){
+   const days=normDays(m[1]);if(!days||(!m[3]&&!m[4]))continue;
+   const h=Number(m[2]);if(h<1||h>23)continue;
+   const ap=m[4]||(h>12?'':h>=7&&h<=11?'am':'pm');const start=to24(h,m[3]||0,ap);
+   const sc=bonus+(m[4]?1:0)+(days.length>1?1:0);
+   if(!best||sc>best.sc)best={days,start,sc};
+  }
+ }
+ return best;
+}
+function applyLookup(c){
+ statusId='status3';
+ if(!c.days||!c.mt)return;
+ if(!schedTerm())return status(SCHED?'The next finals schedule isn’t out yet. Type the final in for now.':'Couldn’t load the finals schedule. Type the final in for now.',true);
+ const g=lookupFinal(c.days,c.mt);
+ if(!g)return status(`That class time isn’t on the ${SCHED.short} schedule. Type the final in.`,true);
+ if(c.date&&!c.src)return; // something you typed or your syllabus said wins
+ c.date=g.date;c.start=g.start;c.end=g.end;c.src=g.how;wk=monday(g.date);save();openSlots.delete(c.id);renderFinals();renderGrade();
+ status(`✓ ${shortName(c.name)||'Your class'}: final ${nice(g.date)}, ${niceT(g.start)} (from the ${g.how}${g.odd?'. Odd class time, so double-check':''}).`);
+}
+
+loadSched();
 /* ---------- export ---------- */
 S.rem=S.rem||[{n:1,u:'weeks'},{n:1,u:'days'}];
 const remMin=r=>r.n*({hours:60,days:1440,weeks:10080}[r.u]||1440);
@@ -1029,6 +1104,7 @@ $('skins').addEventListener('click',e=>{const b=e.target.closest('.skin');if(b){
 }
 applySkin(S.skin||"cozy");renderFinals();route();
 }
+
 </script>
 </body>
 </html>

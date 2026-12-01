@@ -1,0 +1,28 @@
+# Once a month: if every finals schedule in schedules/ is in the past, open a GitHub issue
+# reminding you to drop in next term's TXST final exam schedule PDF.
+name: Finals schedule check
+on:
+  schedule:
+    - cron: '17 14 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remind when the schedule runs out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(jq -r '[.terms[].last]|max' schedules/txst.json)
+          today=$(date +%F)
+          echo "Newest finals date on file: $last (today $today)"
+          if [[ "$last" < "$today" ]]; then
+            open=$(gh issue list --state open --search "Add next term's finals schedule in:title" --json number -q 'length')
+            if [ "$open" = "0" ]; then
+              gh issue create --title "Add next term's finals schedule" --body "The TXST finals schedule in schedules/txst.json has ended ($last). Download next term's Final Exam Schedule PDF from the TXST Registrar site and give it to Claude to add. The app picks it up automatically, no app update needed."
+            fi
+          fi
