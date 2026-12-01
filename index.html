@@ -178,6 +178,29 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 .welcome{display:block;width:100%;border-radius:18px;border:1.5px solid var(--outline);margin:0 0 14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .hdr{display:block;width:100%;max-width:620px;margin:0 auto;border-radius:24px;border:1.5px solid var(--outline);box-shadow:var(--shadow)}
+/* illustrations */
+.art{display:block;max-width:100%;height:auto;border-radius:18px}
+[data-skin=cozy] .art,[data-skin=pink] .art,[data-skin=cyan] .art,[data-skin=silver] .art{mix-blend-mode:multiply}
+[data-skin=navy] .art,[data-skin=charcoal] .art{background:#fff;border:1.5px solid var(--outline)}
+.art[hidden]{display:none}
+.dropart{width:min(220px,62%);margin:0 auto 6px}
+.drop.big svg{display:none}
+.scene{width:100%;margin:0 0 14px;mix-blend-mode:normal!important;border:1.5px solid var(--outline)}
+.calart{width:min(300px,80%);margin:4px auto 12px}
+.sendtop{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px}.sendtop .toggles{margin:0;display:grid;gap:8px}
+.alarm{width:120px}
+.share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center}
+.mood{display:block;width:100%;max-width:340px;margin:0 auto 14px;border-radius:16px;background:#fff;border:1.5px solid var(--outline)}
+.mood[hidden]{display:none}
+@media(max-width:600px){.share{grid-template-columns:minmax(0,1fr)}.sendtop{grid-template-columns:90px minmax(0,1fr)}.alarm{width:90px}}
+/* theme backgrounds */
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat;opacity:var(--bgop,0);pointer-events:none}
+body::before{z-index:-2}
+[data-skin=cozy]{--bgimg:url(img/bg-doodles.jpg);--bgop:.22}
+[data-skin=pink]{--bgimg:url(img/bg-doodles.jpg);--bgop:.16}
+[data-skin=cyan]{--bgimg:url(img/bg-clouds.jpg);--bgop:.75}
+[data-skin=navy]{--bgimg:url(img/bg-night.jpg);--bgop:.5}
+[data-skin=charcoal]{--bgimg:url(img/bg-night.jpg);--bgop:.28}
 /* themes */
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .skin{display:grid;gap:10px;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--base);color:var(--ink);text-align:left;min-height:0;position:relative;overflow:hidden;isolation:isolate}
@@ -255,7 +278,7 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 <div class="view" id="viewGrade">
 <section class="card">
 <div class="drop big" id="drop" tabindex="0" role="button" aria-label="Drop your syllabus">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
+<img class="art dropart" src="img/upload.jpg" alt="">
 <strong>Drop your syllabus</strong>
 <span>PDF, photo or text. Drop a few at once if you want.</span>
 <input type="file" id="file" accept=".pdf,.txt,.md,image/*" multiple hidden>
@@ -296,6 +319,7 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 <div class="cuts" id="cuts"></div><p class="small">Change these if your class curves or uses different cutoffs.</p></details>
 </div>
 <div class="result" aria-live="polite">
+<img class="mood" id="rMood" src="img/cheer.jpg" alt="" hidden>
 <p id="rHead">On your final you need</p>
 <div class="big" id="rBig">–</div>
 <p class="say" id="rSay">Type your grade and how much the final is worth.</p>
@@ -312,6 +336,7 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 <section class="card" id="classCard">
 <h2>Your <span class="sw">classes</span></h2>
 <div id="setup">
+<img class="art scene" src="img/campus.jpg" alt="A college campus on a sunny day">
 <p class="ask" style="font-size:22px;margin:6px 0 12px">How many classes are you taking this semester?</p>
 <div class="nums" id="howMany"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button></div>
 </div>
@@ -324,6 +349,7 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 <section class="card" id="calCard">
 <h2>Finals <span class="sw">week</span></h2>
 <p class="hint" id="calHint"></p>
+<img class="art calart" id="calArt" src="img/calendar.jpg" alt="" hidden>
 <div class="drop mini" id="drop2" tabindex="0" role="button" aria-label="Drop a syllabus to add its final">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
 <span><strong>Drop a syllabus</strong> to add its final</span>
@@ -335,10 +361,10 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 </section>
 <section class="card">
 <h2>Send it</h2>
-<div class="toggles">
+<div class="sendtop"><img class="art alarm" src="img/alarm.jpg" alt=""><div class="toggles">
 <label><input type="checkbox" id="optStudy" checked>“Start studying” heads-up 1 week before</label>
 <label><input type="checkbox" id="optRemind" checked>Reminder the day before</label>
-</div>
+</div></div>
 <div class="send">
 <div class="opt"><h3>Calendar file (.ics)</h3><p>Works with Google Calendar, Outlook and Apple Calendar.</p><button class="hl" id="dlIcs">Download .ics</button></div>
 <div class="opt"><h3>Google Calendar</h3><p>Add your finals to Google Calendar.</p><button class="main" id="toGoogle">Add to Google Calendar</button><button id="gLinks">One at a time (links)</button></div>
@@ -354,9 +380,16 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 <!-- ================= STYLE ================= -->
 <div class="view" id="viewStyle" hidden>
 <section class="card">
+<img class="art scene" src="img/room.jpg" alt="A cozy dorm study room">
 <h2>Pick your <span class="sw">vibe</span></h2>
 <p class="hint">Changes the whole app. Saved on this phone.</p>
 <div class="skins" id="skins"></div>
+</section>
+<section class="card share">
+<img class="art" src="img/share.jpg" alt="Two friends sharing the app on their phones">
+<div><h2>Share Finals <span class="sw">Bestie</span></h2>
+<p class="hint">Send it to your study group so everyone knows what they need.</p>
+<button class="main" id="shareBtn">Share the app</button><p class="status" id="shareStatus"></p></div>
 </section>
 <section class="card">
 <h2>About</h2>
@@ -493,8 +526,9 @@ function calc(){
  const fin=S.classes.find(c=>c.id===S.gCls&&c.date);
  $('rWhen').textContent=fin?`Your final: ${nice(fin.date)}${fin.start?' at '+niceT(fin.start):''} · ${Math.max(0,Math.ceil((pd(fin.date)-new Date())/864e5))} days away`:'';
  const big=$('rBig');
- if(r.state!=='ok'){big.textContent='–';big.className='big';$('rHead').textContent='On your final you need';$('rSay').textContent=(r.state==='err'?'⚠ ':'')+r.msg;$('bars').innerHTML='';return}
- const {cur,goal,n}=r,label=goalName(g);const best=cur.now*(1-cur.fw/100)+cur.fw,worst=cur.now*(1-cur.fw/100);
+ if(r.state!=='ok'){$('rMood').hidden=true;big.textContent='–';big.className='big';$('rHead').textContent='On your final you need';$('rSay').textContent=(r.state==='err'?'⚠ ':'')+r.msg;$('bars').innerHTML='';return}
+ const {cur,goal,n}=r,label=goalName(g);
+ const mood=$('rMood');mood.hidden=false;const good=n<=80;mood.src=good?'img/cheer.jpg':'img/lockin.jpg';mood.alt=good?'Four friends cheering':'A student getting ready to lock in while friends give thumbs up';const best=cur.now*(1-cur.fw/100)+cur.fw,worst=cur.now*(1-cur.fw/100);
  big.className='big'+(n<=100?' ok':'');
  $('rHead').textContent=`For ${label} (${r1(goal)}%+), on your final you need`;
  if(n<=0){big.textContent='0%';$('rSay').textContent=`You already locked in ${label}, bestie. Even a 0 on the final keeps you at ${r1(worst)}%. Still show up (some classes require it).`}
@@ -617,7 +651,10 @@ function renderCal(){
  }
  $('calwrap').innerHTML=g+'</div>';
  const busy=inWeek.length;
- $('calHint').textContent=F.length?`${busy} final${busy===1?'':'s'} this week.${all.length>1?' Use the arrows for other weeks.':''}`:'Drop a syllabus into a class above and its final shows up here.';
+ {const ca=$('calArt'),today=fd(new Date()),allDone=F.length&&F.every(c=>c.date<today);
+  ca.hidden=!!F.length&&!allDone;ca.src=allDone?'img/done.jpg':'img/calendar.jpg';ca.alt=allDone?'Four friends relaxing on a couch with pizza after finals':'A student holding up a calendar';
+  if(allDone){$('calHint').textContent='You made it through finals. Go rest, bestie.';}}
+ if(!(F.length&&F.every(c=>c.date<fd(new Date()))))$('calHint').textContent=F.length?`${busy} final${busy===1?'':'s'} this week.${all.length>1?' Use the arrows for other weeks.':''}`:'Drop a syllabus into a class above and its final shows up here.';
  const firstDay=inWeek.map(c=>c.date).sort()[0];const wrap=$('calwrap');wrap.scrollLeft=0;
  if(firstDay){const k=days.indexOf(firstDay);const col=wrap.querySelectorAll('.hd')[k];if(col&&k>0)requestAnimationFrame(()=>{wrap.scrollLeft=col.offsetLeft-56})}
 }
@@ -848,6 +885,15 @@ function applySkin(k){const s=SKINS.find(x=>x[0]===k)||SKINS[0];document.documen
  document.querySelector('meta[name=theme-color]').setAttribute('content',s[2]);S.skin=s[0];
  $('skins').innerHTML=SKINS.map(([key,name])=>`<button class="skin" data-skin="${key}" aria-pressed="${key===s[0]}"><strong>${name}</strong><div class="mini"><i></i><i></i><span class="pill">Join</span></div><div class="dots"><span style="background:var(--b1)"></span><span style="background:var(--b5)"></span><span style="background:var(--btn)"></span><span style="background:var(--hl)"></span></div></button>`).join('');
  renderCal()}
+$('shareBtn').onclick=async()=>{
+ const url='https://sergio-i1.github.io/finalsbestie/',text='Finals Bestie tells you what you need on your final and lays out your finals week.';
+ const st=$('shareStatus');
+ try{
+  if(window.Capacitor?.isNativePlatform?.()){await Capacitor.Plugins.Share.share({title:'Finals Bestie',text,url});return}
+  if(navigator.share){await navigator.share({title:'Finals Bestie',text,url});return}
+  await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url;
+ }catch(e){if(e?.name!=='AbortError')st.textContent='Here is the link: '+url}
+};
 $('skins').addEventListener('click',e=>{const b=e.target.closest('.skin');if(b){applySkin(b.dataset.skin);save()}});
 /* ---------- pull-down panda ---------- */
 {
