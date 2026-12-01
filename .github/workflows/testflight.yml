@@ -62,7 +62,16 @@ jobs:
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
+          # Rebuild a clean .p8 no matter how it was pasted (missing line breaks, Windows line endings, no header).
+          printf '%s' "$P8" | python3 -c '
+          import sys,re,textwrap
+          raw=sys.stdin.read()
+          body=re.sub(r"-----(BEGIN|END)[^-]*-----","",raw)
+          body=re.sub(r"[^A-Za-z0-9+/=]","",body)
+          print("key body length:",len(body),file=sys.stderr)
+          if len(body)<100: sys.exit("ASC_KEY_P8 looks too short. Paste the whole AuthKey_XXXX.p8 file.")
+          open(sys.argv[1],"w").write("-----BEGIN PRIVATE KEY-----\n"+"\n".join(textwrap.wrap(body,64))+"\n-----END PRIVATE KEY-----\n")
+          ' "$RUNNER_TEMP/keys/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/keys/AuthKey.p8"
 
       - name: Archive
