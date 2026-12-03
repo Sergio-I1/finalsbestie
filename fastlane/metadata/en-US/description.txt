@@ -13,13 +13,15 @@ DROP YOUR SYLLABUS
 • Finals Bestie finds the final exam date, time and room, plus the grade weights, and fills them in for you.
 • Drop all your syllabi once when you first open the app, then check each class on one page.
 • No date in the syllabus? Tap when your class meets and it looks up the Texas State finals schedule. It also warns you when your syllabus and the school schedule don't match.
-• Share a syllabus straight into Finals Bestie from Files, Mail or Canvas.
+• Share a syllabus straight into Finals Bestie from Files, Mail or the Canvas app.
+• Can't find a class? Links to the official Texas State finals schedule are one tap away.
 
 YOUR FINALS WEEK, TO SCALE
 • A week calendar like the one in your email app: times down the side, and each exam box as long as the exam.
 • Each final shows the score you need right on it.
 • Send your finals to your calendar with a .ics file, or save a PDF of your schedule.
-• Pick your own reminders: hours, days or weeks before each final.
+• Pick your own reminders: hours, days or weeks before each final. They go into your calendar, and the app can remind you too.
+• Start a new semester anytime. Your old ones stay saved in the menu.
 
 MADE FOR YOU
 • Six cozy looks, each with its own scene: Cozy, Midnight, Blush, Sky, Picnic and Lavender.
