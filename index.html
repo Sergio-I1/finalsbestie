@@ -157,7 +157,7 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 .dchips{display:flex;gap:4px}
 .dchip{min-width:34px;height:32px;padding:0 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:700 13px Nunito,sans-serif;cursor:pointer}
 .dchip[aria-pressed=true]{background:var(--c,var(--btn));border-color:var(--c,var(--btn));color:#fff}
-.meet input[type=time]{width:auto;min-width:110px;padding:6px 8px}
+.meet input[type=time],.meet select{width:auto;min-width:120px;padding:8px 10px}
 .mnote{margin:-2px 0 0;font-size:12.5px;opacity:.7;text-align:center}
 .srcb{font:700 11px Nunito,sans-serif;padding:2px 7px;border-radius:999px;border:1px solid var(--line);opacity:.8}
 .sf.two{grid-template-columns:1fr 1fr!important}
@@ -390,7 +390,7 @@ body::before{z-index:-2}
    </div>
    <div class="ostep"><p class="sh"><i>3</i>Missing a class?</p>
     <input id="oName" placeholder="Class name">
-    <div class="meet"><div class="dchips" id="oDays"></div><input type="time" id="oTime" aria-label="Class start time"></div>
+    <div class="meet"><div class="dchips" id="oDays"></div><select id="oTime" aria-label="Class start time"></select></div>
     <button class="ghost" id="oAddBtn">Add class</button>
    </div>
    <button class="main" id="oDone">Done</button>
@@ -804,7 +804,7 @@ const span=(a,b)=>{const A=niceT(a),B=niceT(b);return A.slice(-2)===B.slice(-2)?
 let wk=null;
 
 const openSlots=new Set();let pendingSlot=null;
-const meetRow=c=>`<div class="meet"><span class="ml">${c.date?'Class meets':'Or tap when class meets'}</span><div class="dchips">${[...DORD].map(d=>`<button type="button" class="dchip" data-day="${d}" aria-pressed="${(c.days||'').includes(d)}">${DLAB[d]}</button>`).join('')}</div><input type="time" data-k="mt" value="${esc(c.mt||'')}" aria-label="Class start time"></div>${!c.date?`<p class="mnote">${schedTerm()?`I’ll look up the final on the ${SCHED.short} ${schedTerm().term} finals schedule.`:'Pick days and a start time.'}</p>`:''}`;
+const meetRow=c=>`<div class="meet"><span class="ml">${c.date?'Class meets':'Or tap when class meets'}</span><div class="dchips">${[...DORD].map(d=>`<button type="button" class="dchip" data-day="${d}" aria-pressed="${(c.days||'').includes(d)}">${DLAB[d]}</button>`).join('')}</div><select data-k="mt" aria-label="Class start time">${timeOpts(c.days,c.mt)}</select></div>${!c.date?`<p class="mnote">${schedTerm()?`I’ll look up the final on the ${SCHED.short} ${schedTerm().term} finals schedule.`:'Pick days and a start time.'}</p>`:''}`;
 function renderFinals(){
  $('setup').hidden=true;$('addFin').hidden=false;
  $('finList').innerHTML=S.classes.map((c,i)=>{const open=openSlots.has(c.id);
@@ -829,7 +829,7 @@ $('finList').addEventListener('change',e=>{
 });
 $('finList').addEventListener('click',e=>{
  const row=e.target.closest('.slot');if(!row)return;const id=row.dataset.id;
- const dc=e.target.closest('[data-day]');if(dc){const c=S.classes.find(x=>x.id===id),d=dc.dataset.day;c.days=normDays((c.days||'').includes(d)?(c.days||'').replace(d,''):(c.days||'')+d);dc.setAttribute('aria-pressed',c.days.includes(d));save();if(c.src)c.date='';if(c.mt)applyLookup(c);return}
+ const dc=e.target.closest('[data-day]');if(dc){const c=S.classes.find(x=>x.id===id),d=dc.dataset.day;c.days=normDays((c.days||'').includes(d)?(c.days||'').replace(d,''):(c.days||'')+d);dc.setAttribute('aria-pressed',c.days.includes(d));{const ts=dc.closest('.meet')?.querySelector('[data-k=mt]');if(ts&&!c.mt)ts.innerHTML=timeOpts(c.days,c.mt)}save();if(c.src)c.date='';if(c.mt)applyLookup(c);return}
  if(e.target.hasAttribute('data-del')){S.classes=S.classes.filter(c=>c.id!==id);delete S.grades[id];openSlots.delete(id);save();renderFinals();renderGrade();return}
  if(e.target.hasAttribute('data-edit')){openSlots.has(id)?openSlots.delete(id):openSlots.add(id);renderFinals();return}
  if(e.target.closest('[data-sdrop]')||e.target.hasAttribute('data-pick')){pendingSlot=id;$('file3').click()}
@@ -1130,6 +1130,15 @@ function checkFinal(f,mt){ // returns a plain warning, or ''
   return`${nice(f.date)} isn’t during ${SCHED.short} finals week (${nice(t.first)} to ${nice(t.last)}). Double-check it with your professor.`;
  return'';
 }
+
+const BASE_TIMES=['08:00','09:00','09:30','10:00','11:00','12:30','14:00','15:30','17:00','18:30','20:00'];
+function timeOpts(days,cur){ // only real TXST class start times (for those days, when the schedule has them)
+ const d=normDays(days||''),rows=(SCHED?.terms||[]).flatMap(t=>t.rows||[]);
+ let T=[...new Set(rows.filter(r=>!d||r[0]===d).map(r=>r[1]))];
+ if(!T.length)T=[...new Set(rows.map(r=>r[1]))];if(!T.length)T=BASE_TIMES.slice();
+ if(cur&&!T.includes(cur))T.push(cur);T.sort();
+ return`<option value="">Start time</option>`+T.map(t=>`<option value="${t}" ${t===cur?'selected':''}>${niceT(t)}</option>`).join('');
+}
 function applyLookup(c){
  statusId='status3';
  if(!c.days||!c.mt)return;
@@ -1255,11 +1264,12 @@ function renderReview(){
  async function onbFiles(fs){if(!fs.length)return;S.semester=$('semSel').value;statusId='oStatus';await handleFiles(fs,od);statusId='oStatus';foundList()}
  od.onclick=()=>of.click();of.onchange=e=>{onbFiles([...e.target.files]);e.target.value=''};
  let oDays='';
- $('oDays').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const d=b.dataset.day;oDays=normDays(oDays.includes(d)?oDays.replace(d,''):oDays+d);b.setAttribute('aria-pressed',oDays.includes(d))});
+ $('oDays').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const d=b.dataset.day;oDays=normDays(oDays.includes(d)?oDays.replace(d,''):oDays+d);b.setAttribute('aria-pressed',oDays.includes(d));$('oTime').innerHTML=timeOpts(oDays,$('oTime').value)});
+ $('oTime').innerHTML=timeOpts('','');addEventListener('sched',()=>{$('oTime').innerHTML=timeOpts(oDays,$('oTime').value)});
  $('oAddBtn').onclick=()=>{const name=$('oName').value.trim();if(!name){$('oName').focus();return}S.semester=$('semSel').value;
   const c={id:uid(),name,date:'',start:'',end:'',loc:'',days:oDays,mt:$('oTime').value};const g=oDays&&c.mt&&lookupFinal(oDays,c.mt);
   if(g){c.date=g.date;c.start=g.start;c.end=g.end;c.src=g.how}S.classes.push(c);save();renderGrade();renderFinals();
-  $('oName').value='';$('oTime').value='';oDays='';$('oDays').querySelectorAll('.dchip').forEach(x=>x.setAttribute('aria-pressed','false'));foundList()};
+  $('oName').value='';oDays='';$('oTime').innerHTML=timeOpts('','');$('oDays').querySelectorAll('.dchip').forEach(x=>x.setAttribute('aria-pressed','false'));foundList()};
  // iPhone: share a syllabus into Finals Bestie from Files, Mail, Canvas, etc.
  async function openShared(url){
   if(!url||!/^file:/i.test(url))return;
