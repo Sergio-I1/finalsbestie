@@ -160,6 +160,7 @@ details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 .meet input[type=time]{width:auto;min-width:110px;padding:6px 8px}
 .mnote{margin:-2px 0 0;font-size:12.5px;opacity:.7;text-align:center}
 .srcb{font:700 11px Nunito,sans-serif;padding:2px 7px;border-radius:999px;border:1px solid var(--line);opacity:.8}
+.sf.two{grid-template-columns:1fr 1fr!important}
 .sf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:600px){.sf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* pull-down panda */
@@ -250,6 +251,47 @@ body::before{z-index:-2}
 .ocard .ow{font-size:14px;color:var(--soft)}
 .warn{margin:0;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--ink);font-size:13.5px;line-height:1.35}
 .okline{margin:0;font-size:13.5px;color:var(--soft)}
+
+.osteps{display:flex;gap:6px;justify-content:center}
+.osteps span{width:34px;height:6px;border-radius:9px;background:var(--line)}
+.osteps span.on{background:var(--hl)}
+.ostep{display:grid;gap:12px}.ostep[hidden]{display:none}
+.onum{margin:6px 0 0;font:800 13px Nunito,sans-serif;color:var(--soft);letter-spacing:.4px;text-transform:uppercase}
+.semgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sem{display:grid;gap:4px;place-items:center;padding:16px 6px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:inherit;font:800 15px Nunito,sans-serif;cursor:pointer}
+.sem i{font-style:normal;font-size:30px}
+.sem small{font-weight:700;color:var(--soft);font-size:12px}
+.sem[aria-pressed=true]{border-color:var(--hl);box-shadow:0 0 0 2px var(--hl)}
+.howto{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.howto figure{margin:0;display:grid;gap:6px}
+.howto img{width:100%;border-radius:16px;border:1px solid var(--line);max-height:340px;object-fit:cover;object-position:top}
+.howto figcaption{font-size:14px}
+.ofound{display:grid;gap:6px;text-align:left}
+.ofound div{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.ofound div span{color:var(--soft);text-align:right}
+
+/* compact week: all 7 days on screen */
+.calwrap{overflow-x:hidden}
+.cal .hd{padding:6px 2px}.cal .hd small{font-size:10.5px}.cal .hd span{font-size:15px}
+.cal .hd.today span{width:26px;height:26px}
+.cal .gut div{font-size:9.5px;right:3px}
+.blk{left:2px;right:2px;padding:3px 4px;font-size:10px;line-height:1.2;border-radius:7px}
+.blk b{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .need{margin-top:2px;padding:0 4px;font-size:9.5px}
+
+/* My final: small boxes + one table */
+.gr{grid-template-columns:1fr 1fr 1fr 40px!important;gap:8px;padding:12px;border-radius:18px;cursor:default}
+.gr .nm{grid-column:1/4!important}.gr .x{grid-column:4!important;grid-row:1!important;align-self:end}
+.gr label{font-size:12.5px}
+.pc{position:relative;display:block}.pc input{padding-right:22px}
+.pc::after{content:'%';position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--soft);font-weight:700;font-size:13px;pointer-events:none}
+#needTable{display:grid;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.nt{display:grid;grid-template-columns:1.3fr .8fr .8fr 1.3fr;gap:6px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font-size:14px}
+.nt:first-child{border-top:0}
+.nt.h{background:var(--solid);font:800 12px Nunito,sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.3px}
+.nt b{display:grid;place-items:center;min-height:36px;border-radius:10px;font:800 15px Nunito,sans-serif;background:var(--solid);text-align:center;line-height:1.1;padding:0 4px}
+.nt b.ok{background:var(--hl);color:#1a1a1a}.nt b.no{background:color-mix(in srgb,var(--red) 22%,var(--solid));color:var(--red);font-size:12px}
+.nt b.lock{background:color-mix(in srgb,var(--green) 25%,var(--solid));font-size:12px}.nt b.err,.nt b.soft{font-size:11.5px;font-weight:700;color:var(--soft)}
 /* bigger, clearly tappable class cards */
 .gt{gap:14px}
 .gr{padding:16px;border-radius:20px;cursor:pointer}
@@ -324,19 +366,45 @@ body::before{z-index:-2}
  <div class="iscr imsgs" id="iMsg" hidden><p class="imsg" id="iMsgText"></p></div>
  <div class="iscr ion" id="iOnb" hidden>
   <div class="oin">
-   <h2>Drop all your syllabi</h2>
-   <p class="osub">Do it once here and I’ll fill in your classes, each final’s date, and how much it’s worth.</p>
-   <div class="drop big" id="oDrop" tabindex="0" role="button" aria-label="Drop your syllabi">
-    <img class="art dropart" src="img/upload.jpg" alt="">
-    <strong>Drop syllabi here</strong><span>PDFs or photos. Pick as many as you want.</span>
-    <input type="file" id="oFile" accept=".pdf,.txt,.md,image/*" multiple hidden>
+   <div class="osteps"><span data-st="1"></span><span data-st="2"></span><span data-st="3"></span></div>
+   <!-- step 1 -->
+   <div class="ostep" data-step="1">
+    <p class="onum">Step 1 of 3</p>
+    <h2>What semester are your classes in?</h2>
+    <p class="osub">I use it to look up your finals on the Texas State schedule.</p>
+    <div class="semgrid" id="semGrid"></div>
+    <button class="main" data-next disabled id="semNext">Next</button>
    </div>
-   <div class="alt"><button class="link" id="oCam">Scan with camera</button><input type="file" id="oCamIn" accept="image/*" capture="environment" hidden></div>
-   <p class="status" id="oStatus" role="status"></p>
-   <div id="oList"></div>
-   <button class="main" id="oDone" hidden>Looks right, let’s go</button>
-   <p class="onote">You can always add, fix or remove classes later. Always double-check dates with your professor.</p>
-   <button class="link iskip" id="oSkip">Or skip to the home screen</button>
+   <!-- step 2 -->
+   <div class="ostep" data-step="2" hidden>
+    <p class="onum">Step 2 of 3</p>
+    <h2>Send me your syllabi</h2>
+    <p class="osub">Open each syllabus in Canvas (or Files or Mail), tap <b>Share</b>, then <b>More</b>, then <b>Finals Bestie</b>.</p>
+    <div class="howto"><figure><img src="img/step-share.jpg" alt="The share menu with More circled"><figcaption>1. Tap <b>More</b></figcaption></figure><figure><img src="img/step-pick.jpg" alt="The app list with Finals Bestie highlighted"><figcaption>2. Pick <b>Finals Bestie</b></figcaption></figure></div>
+    <div class="drop big" id="oDrop" tabindex="0" role="button" aria-label="Pick your syllabi">
+     <strong>Or pick them here</strong><span>PDFs or photos. As many as you want.</span>
+     <input type="file" id="oFile" accept=".pdf,.txt,.md,image/*" multiple hidden>
+    </div>
+    <div class="alt"><button class="link" id="oCam">Scan a paper syllabus</button><input type="file" id="oCamIn" accept="image/*" capture="environment" hidden></div>
+    <p class="status" id="oStatus" role="status"></p>
+    <div id="oFound"></div>
+    <button class="main" data-next>Next</button>
+   </div>
+   <!-- step 3 -->
+   <div class="ostep" data-step="3" hidden>
+    <p class="onum">Step 3 of 3</p>
+    <h2>Missing a class?</h2>
+    <p class="osub">Add it by hand. Just the name and when it meets. I’ll find the final.</p>
+    <div class="ocard" id="oAdd">
+     <label>Class name<input id="oName" placeholder="EE 3370 Signals"></label>
+     <div class="meet"><span class="ml">Class meets</span><div class="dchips" id="oDays"></div><input type="time" id="oTime" aria-label="Class start time"></div>
+     <button class="main" id="oAddBtn">Add class</button>
+    </div>
+    <div id="oFound3"></div>
+    <button class="main" id="oDone">Done, show me my finals</button>
+   </div>
+   <button class="link iskip" id="oSkipStep">Skip this step for now</button>
+   <p class="onote">You can always come back later or add classes by hand.</p>
   </div>
  </div>
 </div>
@@ -431,12 +499,19 @@ body::before{z-index:-2}
 
 <section class="card" id="tableCard">
 <p class="ask">What grade are you shooting for, bestie?</p>
-<p class="hint">Type your grade now from Canvas. Tap a class to see more. Add classes on the Classes tab.</p>
+<p class="hint">For each class, type your grade now (from Canvas), what the final is worth, and your goal.</p>
 <div class="gt" id="gTable"></div>
 <button class="link" id="addRow" style="margin-top:10px">+ Add another class</button>
 </section>
 
-<section class="card" id="detailCard">
+<section class="card" id="needCard" hidden>
+<h2>What you <span class="sw">need</span></h2>
+<p class="hint" style="margin-top:-4px">Type a grade above and it shows up here.</p>
+<div id="needTable"></div>
+<p class="small" style="margin:10px 0 0">Need = (goal − grade now × (1 − final worth)) ÷ final worth</p>
+</section>
+
+<section class="card" id="detailCard" hidden>
 <h2 id="dTitle"></h2>
 <p class="small" style="margin:0 0 10px">Goal</p>
 <div class="letters" id="letters"></div>
@@ -469,7 +544,7 @@ body::before{z-index:-2}
 </div>
 </div>
 </section>
-<p class="small" style="text-align:center">Needed = (goal − grade now × (1 − final weight)) ÷ final weight</p>
+
 </div>
 
 <!-- ================= FINALS CALENDAR ================= -->
@@ -638,27 +713,33 @@ const letterFor=p=>LET.find(l=>p>=S.cuts[l])||'F';
 function current(g){const r=evalG(g);return r.state==='ok'?r.cur:null}
 function needCell(id){
  const r=evalG(S.grades[id]);
- if(r.state==='empty'){const g=S.grades[id]||{};return g.mode==='simple'&&num(g.fin)&&!String(g.now||'').trim()?'<b class="err" style="color:var(--soft)">Add grade now</b>':'<b>–</b>'}
+ if(r.state==='empty'){const g=S.grades[id]||{},miss=g.mode!=='simple'?'':!num(g.fin)?'Add final worth':num(g.now)==null?'Add grade now':!num(wantOf(g))?'Add a goal':'';return`<b class="soft">${miss||'–'}</b>`}
  if(r.state==='err')return`<b class="err">Check numbers</b>`;
  if(r.n<=0)return'<b class="lock">Locked in ✓</b>';
  if(r.n>100)return`<b class="no">Not possible (${r1(r.n)}%)</b>`;
  return`<b class="ok">${r1(r.n)}%</b>`;
 }
+const wantOf=g=>g.goal==='%'?(g.custom??''):(g.goal&&S.cuts[g.goal]!=null?String(S.cuts[g.goal]):'');
 function renderTable(){
  $('gTable').innerHTML=S.classes.map(c=>{const g=gradeOf(c.id),det=g.mode!=='simple',cur=det&&current(g);
-  return`<div class="gr${c.id===S.gCls?' sel':''}" data-id="${c.id}">
+  return`<div class="gr" data-id="${c.id}">
   <label class="nm">Class<input data-k="name" value="${esc(c.name)}" placeholder="EE 3420 Signals"></label>
-  <label>Grade now %<input data-k="now" inputmode="decimal" value="${esc(det?(cur?r1(cur.now):''):g.now)}" placeholder="86" ${det?'disabled':''}></label>
-  <label>Final worth %<input data-k="fin" inputmode="decimal" value="${esc(det?g.finW:g.fin)}" placeholder="25" ${det?'disabled':''}></label>
-  <label class="gol${g.goal==='%'?' wide':''}">Goal<span class="gl"><select data-k="goal"><option value="" ${!g.goal?'selected':''}>Pick</option>${LET.map(l=>`<option ${g.goal===l?'selected':''}>${l}</option>`).join('')}<option value="%" ${g.goal==='%'?'selected':''}>%</option></select>${g.goal==='%'?`<input data-k="custom" inputmode="decimal" value="${esc(g.custom)}" placeholder="85">`:''}</span></label>
-  <div class="nd">Need on final<span data-need>${needCell(c.id)}</span></div>
   <button class="x" data-del aria-label="Remove class">×</button>
-  ${det?'<span class="tag" style="grid-column:1/-1">Using “by category” below</span>':''}<button class="gopen" data-open>${c.id===S.gCls?'Showing details below':'Tap for details & goal'}<span>${c.id===S.gCls?'↓':'›'}</span></button></div>`}).join('')||'<p class="empty">Drop a syllabus above to get started.</p>';
+  <label>Grade now<span class="pc"><input data-k="now" inputmode="decimal" value="${esc(det?(cur?r1(cur.now):''):g.now)}" placeholder="86" ${det?'disabled':''}></span></label>
+  <label>Final worth<span class="pc"><input data-k="fin" inputmode="decimal" value="${esc(det?g.finW:g.fin)}" placeholder="25" ${det?'disabled':''}></span></label>
+  <label>Goal<span class="pc"><input data-k="want" inputmode="decimal" value="${esc(wantOf(g))}" placeholder="90"></span></label>
+  </div>`}).join('')||'<p class="empty">Add classes on the Classes tab first.</p>';
+ renderNeedTable();
 }
-function refreshNeeds(){document.querySelectorAll('#gTable .gr').forEach(r=>{r.querySelector('[data-need]').innerHTML=needCell(r.dataset.id)})}
+function renderNeedTable(){
+ const T=$('needTable');if(!T)return;$('needCard').hidden=!S.classes.length;
+ T.innerHTML='<div class="nt h"><span>Class</span><span>Have</span><span>Goal</span><span>Need on final</span></div>'+S.classes.map(c=>{const g=gradeOf(c.id),w=wantOf(g),nw=g.mode==='simple'?num(g.now):(current(g)?.now);
+  return`<div class="nt" data-id="${c.id}"><span>${esc(shortName(c.name)||c.name||'Class')}</span><span>${nw!=null?r1(nw)+'%':'–'}</span><span>${num(w)!=null?r1(num(w))+'%':'–'}</span>${needCell(c.id)}</div>`}).join('');
+}
+function refreshNeeds(){renderNeedTable();renderClassList()}
 function renderGrade(){$('tableCard').hidden=!S.classes.length;renderTable();renderDetail();renderClassList()}
 function renderDetail(){
- const g=G();$('detailCard').hidden=!g;if(!g)return;
+ const g=G();$('detailCard').hidden=true;if(!g)return;
  const c=S.classes.find(x=>x.id===S.gCls);
  $('dTitle').textContent=(c.name||'This class')+' — details';
  $('letters').innerHTML=LET.map(l=>`<button data-l="${l}" aria-pressed="${g.goal===l}">${l}</button>`).join('')+`<label style="width:96px">Or a %<input id="gCustom" inputmode="decimal" value="${esc(g.custom)}" placeholder="85"></label>`;
@@ -694,6 +775,7 @@ $('gTable').addEventListener('input',e=>{
  const row=e.target.closest('.gr');if(!row)return;const id=row.dataset.id,g=gradeOf(id),k=e.target.dataset.k;
  if(k==='name'){S.classes.find(c=>c.id===id).name=e.target.value;if(id===S.gCls)$('dTitle').textContent=(e.target.value||'This class')+' — details'}
  else if(k==='now'||k==='fin'||k==='custom')g[k]=e.target.value;
+ else if(k==='want'){g.goal='%';g.custom=e.target.value}
  save();if(id===S.gCls&&k!=='name'){if(k==='now')$('gNow').value=g.now;if(k==='fin')$('gFinal').value=g.fin;if(k==='custom'){const ci=$('gCustom');if(ci)ci.value=g.custom}}calc();
 });
 $('gTable').addEventListener('change',e=>{
@@ -742,9 +824,9 @@ function renderFinals(){
  $('finList').innerHTML=S.classes.map((c,i)=>{const open=openSlots.has(c.id);
   return`<div class="slot" data-id="${c.id}" style="--c:${clsColor(c.id)}">
   <div class="shead"><input data-k="name" value="${esc(c.name)}" placeholder="Class ${i+1} name (EE 3420…)" aria-label="Class name"><button class="x" data-del aria-label="Remove class">×</button></div>
-  ${c.date&&!open?`<div class="sum"><b>Final</b>${esc(nice(c.date))}${c.start?' · '+esc(span(c.start,c.end||addMin(c.start,150))):''}${c.loc?' · '+esc(c.loc):''}${c.src?`<span class="srcb">${esc(SCHED?.short||'school')} schedule</span>`:''}<button class="link" data-edit>Edit</button></div>`:''}${c.warn?`<p class="warn">⚠ ${esc(c.warn)}</p>`:''}
+  ${c.date&&!open?`<div class="sum"><b>Final</b>${esc(nice(c.date))}${c.start?' · '+esc(span(c.start,c.end||addMin(c.start,150))):''}${c.src?`<span class="srcb">${esc(SCHED?.short||'school')} schedule</span>`:''}<button class="link" data-edit>Edit</button></div>`:''}${c.warn?`<p class="warn">⚠ ${esc(c.warn)}</p>`:''}
   
-  ${open?`<div class="sf"><label>Final date<input type="date" data-k="date" value="${esc(c.date)}"></label><label>Starts<input type="time" data-k="start" value="${esc(c.start)}"></label><label>Ends<input type="time" data-k="end" value="${esc(c.end)}"></label><label>Room<input data-k="loc" value="${esc(c.loc)}" placeholder="RFM 3220"></label></div>${c.date?meetRow(c):''}${c.date?'<div class="acts"><button class="link" data-edit>Done</button><button class="link" data-pick>Drop a different syllabus</button></div>':''}`:''}
+  ${(!c.date||open)?`${meetRow(c)}${open?`<div class="sf two"><label>Final date<input type="date" data-k="date" value="${esc(c.date)}"></label><label>Starts<input type="time" data-k="start" value="${esc(c.start)}"></label></div>`:''}<div class="acts">${open?'<button class="link" data-edit>Done</button>':'<button class="link" data-edit>Professor picked a different time? Set it yourself</button>'}</div>`:''}
   </div>`}).join('');
  wk=null;renderCal();
 }
@@ -753,7 +835,7 @@ $('howMany').addEventListener('click',e=>{const n=Number(e.target.dataset?.n);if
 $('finList').addEventListener('change',e=>{
  const row=e.target.closest('.slot');if(!row||!e.target.dataset.k)return;const c=S.classes.find(x=>x.id===row.dataset.id);
  c[e.target.dataset.k]=e.target.value;
- if(['date','start','end'].includes(e.target.dataset.k)){c.src='';c.warn='';c.miss=false}
+ if(['date','start','end'].includes(e.target.dataset.k)){c.src='';c.warn='';c.miss=false;if(e.target.dataset.k==='start'&&c.start)c.end=addMin(c.start,150)}
  if(e.target.dataset.k==='mt'){save();if(c.src)c.date='';applyLookup(c);return}
  if(e.target.dataset.k==='start'&&c.start&&(!c.end||c.end<=c.start)){c.end=addMin(c.start,150);row.querySelector('[data-k=end]').value=c.end}
  if(e.target.dataset.k==='date')wk=c.date?monday(c.date):null;
@@ -786,12 +868,11 @@ function renderCal(){
  $('wkPrev').style.visibility=$('wkNext').style.visibility=all.length>1?'visible':'hidden';
  $('wkLabel').textContent='Week of '+pd(wk).toLocaleDateString('en-US',{month:'long',day:'numeric'});
  const inWeek=F.filter(c=>monday(c.date)===wk);
- let days=[0,1,2,3,4].map(n=>addDays(wk,n));
- [5,6].forEach(n=>{const d=addDays(wk,n);if(inWeek.some(c=>c.date===d))days.push(d)});
+ let days=[0,1,2,3,4,5,6].map(n=>addDays(wk,n));
  const timed=F.filter(c=>c.start);
  let h0=8,h1=18;timed.forEach(c=>{h0=Math.min(h0,Math.floor(toMin(c.start)/60));h1=Math.max(h1,Math.ceil(toMin(c.end||addMin(c.start,150))/60))});
- const H=52,tot=(h1-h0)*H,today=fd(new Date());
- let g=`<div class="cal" style="grid-template-columns:50px repeat(${days.length},minmax(${innerWidth<600?108:120}px,1fr))"><div class="corner"></div>`;
+ const H=40,tot=(h1-h0)*H,today=fd(new Date());
+ let g=`<div class="cal" style="grid-template-columns:34px repeat(${days.length},minmax(0,1fr))"><div class="corner"></div>`;
  g+=days.map(d=>{const D=pd(d);return`<div class="hd${d===today?' today':''}"><small>${D.toLocaleDateString('en-US',{weekday:'short'})}</small><span>${D.getDate()}</span></div>`}).join('');
  g+=`<div class="gut" style="height:${tot}px">${Array.from({length:h1-h0},(_,k)=>k?`<div style="top:${k*H}px">${niceT(String(h0+k).padStart(2,'0')+':00').replace(':00','')}</div>`:'').join('')}</div>`;
  const lines=`background:repeating-linear-gradient(to bottom,transparent 0,transparent ${H-1}px,var(--line) ${H-1}px,var(--line) ${H}px);height:${tot}px`;
@@ -802,7 +883,7 @@ function renderCal(){
    const s=c.start?toMin(c.start):h0*60,e=c.start?toMin(c.end||addMin(c.start,150)):s+60;
    const top=(s-h0*60)/60*H,ht=Math.max(28,(e-s)/60*H-3);
    const n=needFor(c.id);const w=list.length>1?`left:${4+k*(100/list.length)}%;right:auto;width:calc(${100/list.length}% - 6px);`:'';
-   g+=`<div class="blk" style="--c:${clsColor(c.id)};top:${top+1}px;height:${ht}px;${w}"><b>${esc(shortName(c.name)||'Final')}</b>${c.start?esc(span(c.start,c.end||addMin(c.start,150))):'Time not set'}${ht>70&&c.loc?`<br>${esc(c.loc)}`:''}${n!=null&&ht>56?`<br><span class="need">Need ${n}%</span>`:''}</div>`;
+   g+=`<div class="blk" style="--c:${clsColor(c.id)};top:${top+1}px;height:${ht}px;${w}"><b>${esc(shortName(c.name)||'Final')}</b>${c.start?esc(niceT(c.start).replace(':00','').replace(/ ?([ap])m/,'$1')):'?'}${n!=null&&ht>56?`<br><span class="need">${n}%</span>`:''}</div>`;
   });
   g+='</div>';
  }
@@ -1013,9 +1094,9 @@ async function loadSched(){
   try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const j=await r.json();
    if(j&&j.terms&&(!SCHED||String(j.updated)>=String(SCHED.updated))){SCHED=j;try{localStorage.setItem('fbSched',JSON.stringify(j))}catch(e){}}}catch(e){}
  }
- renderFinals();
+ renderFinals();dispatchEvent(new Event('sched'));
 }
-function schedTerm(){if(!SCHED)return null;const t=addDays(fd(new Date()),-3);return SCHED.terms.filter(x=>x.last>=t).sort((a,b)=>a.first<b.first?-1:1)[0]||null}
+function schedTerm(){if(!SCHED)return null;if(S.semester)return SCHED.terms.find(x=>x.term===S.semester)||null;const t=addDays(fd(new Date()),-3);return SCHED.terms.filter(x=>x.last>=t).sort((a,b)=>a.first<b.first?-1:1)[0]||null}
 var DORD='MTWRFS',DLAB={M:'M',T:'Tu',W:'W',R:'Th',F:'F',S:'Sa'};
 const mins=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m};
 function normDays(s){
@@ -1084,7 +1165,7 @@ function renderClassList(){
    <div class="cfacts">
     <div><span>Final</span><b>${c.date?esc(nice(c.date))+(c.start?', '+esc(niceT(c.start)):''):'Not found yet'}</b></div>
     <div><span>Final is worth</span><b>${w?r1(w)+'%':'?'}</b></div>
-    <div><span>You need</span><b>${esc(need==='–'?'Pick a goal':need)}</b></div>
+    <div><span>You need</span><b>${esc(need==='–'?'Add a goal':need)}</b></div>
    </div>
    ${cats.length?`<p class="cbreak">${cats.map(x=>`${esc(x.name)} ${r1(num(x.w))}%`).join(' · ')}${w?` · Final ${r1(w)}%`:''}</p>`:''}
    ${c.warn?`<p class="warn">⚠ ${esc(c.warn)}</p>`:!c.date?`<p class="warn">We tried to find it, bestie, but couldn’t find this final’s date. Ask your professor or classmates, or set it on the Calendar tab.</p>`:''}
@@ -1113,7 +1194,7 @@ let armNew=0,armDel='';
 $('menuBtn').onclick=()=>{armNew=0;$('newTerm').textContent='Start a new semester';renderTerms();$('drawer').hidden=false};
 $('closeDrawer').onclick=()=>{$('drawer').hidden=true};
 $('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')$('drawer').hidden=true});
-$('termName').oninput=e=>{S.termName=e.target.value.trim();save();$('termLead').textContent=S.classes.length?termNow():'Know what you need on your final.'};
+$('termName').oninput=e=>{S.termName=e.target.value.trim();const m=S.termName.match(/^(fall|spring|summer)\s+(20\d\d)$/i);if(m)S.semester=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+' '+m[2];save();$('termLead').textContent=S.classes.length?termNow():'Know what you need on your final.'};
 $('newTerm').onclick=()=>{
  if(!armNew){armNew=1;$('newTerm').textContent=S.classes.length?`Tap again: save ${termNow()} and start fresh`:'Tap again to start fresh';return}
  const T=loadTerms();if(S.classes.length)T.unshift(snapshot());saveTerms(T);
@@ -1174,25 +1255,38 @@ function renderReview(){
  };
  I.addEventListener('click',()=>{if(step<2)next()});
  t=setTimeout(next,5000); // don't get stuck if nobody taps
- const od=$('oDrop'),of=$('oFile');
- async function onbFiles(fs){if(!fs.length)return;statusId='oStatus';await handleFiles(fs,od);statusId='oStatus';renderReview()}
+ const od=$('oDrop'),of=$('oFile');let ostep=1;
+ const SEMS=()=>{const y=new Date().getFullYear(),m=new Date().getMonth(),list=[];
+  const add=(s,yy)=>list.push(s+' '+yy);
+  if(m<=4){add('Spring',y);add('Summer',y);add('Fall',y)}else if(m<=7){add('Summer',y);add('Fall',y);add('Spring',y+1)}else{add('Fall',y);add('Spring',y+1);add('Summer',y+1)}
+  return list};
+ const ICON={Fall:'🍂',Spring:'🌸',Summer:'☀️'};
+ function renderSems(){$('semGrid').innerHTML=SEMS().map(s=>{const has=SCHED?.terms?.some(t=>t.term===s);return`<button class="sem" data-sem="${s}" aria-pressed="${S.semester===s}"><i>${ICON[s.split(' ')[0]]}</i>${s}<small>${has?'Schedule ready':'Schedule soon'}</small></button>`}).join('');$('semNext').disabled=!S.semester}
+ function foundList(){return S.classes.length?`<div class="ofound">${S.classes.map(c=>`<div><b>${esc(shortName(c.name)||c.name||'Class')}</b><span>${c.date?esc(nice(c.date))+(c.start?', '+esc(niceT(c.start)):''):'No date yet'}</span></div>`).join('')}</div>`:''}
+ function go(n){ostep=n;document.querySelectorAll('.ostep').forEach(s=>s.hidden=Number(s.dataset.step)!==n);
+  document.querySelectorAll('.osteps span').forEach(s=>s.classList.toggle('on',Number(s.dataset.st)<=n));
+  $('oSkipStep').hidden=n===3;if(n===1)renderSems();if(n===2)$('oFound').innerHTML=foundList();if(n===3){$('oFound3').innerHTML=foundList();$('oDays').innerHTML=[...DORD].map(d=>`<button type="button" class="dchip" data-day="${d}" aria-pressed="false">${DLAB[d]}</button>`).join('')}
+  $('iOnb').scrollTop=0}
+ const finish=()=>{S.onb=1;save();location.hash='#classes';close()};
+ $('semGrid').addEventListener('click',e=>{const b=e.target.closest('[data-sem]');if(!b)return;S.semester=b.dataset.sem;S.termName=S.semester;save();renderSems();renderTerms?.()});
+ $('iOnb').addEventListener('click',e=>{if(e.target.closest('[data-next]'))go(ostep+1)});
+ $('oSkipStep').onclick=()=>go(ostep+1);
+ $('oDone').onclick=finish;
+ async function onbFiles(fs){if(!fs.length)return;if(ostep!==2)go(2);statusId='oStatus';await handleFiles(fs,od);statusId='oStatus';$('oFound').innerHTML=foundList()}
  od.onclick=()=>of.click();od.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();of.click()}};
  ['dragenter','dragover'].forEach(v=>od.addEventListener(v,e=>{e.preventDefault();od.classList.add('on')}));
  od.addEventListener('dragleave',()=>od.classList.remove('on'));
  od.addEventListener('drop',e=>{e.preventDefault();od.classList.remove('on');onbFiles([...e.dataTransfer.files])});
  of.onchange=e=>{onbFiles([...e.target.files]);e.target.value=''};
  $('oCam').onclick=()=>$('oCamIn').click();$('oCamIn').onchange=e=>{onbFiles([...e.target.files]);e.target.value=''};
- $('oSkip').onclick=$('oDone').onclick=()=>{S.onb=1;save();location.hash='#classes';close()};
- const L=$('oList');
- L.addEventListener('input',e=>{const card=e.target.closest('.ocard'),k=e.target.dataset.k;if(!card||!['name','date','start'].includes(k))return;
-  const c=S.classes.find(x=>x.id===card.dataset.id);c[k]=e.target.value;
-  if(k!=='name'){c.src='';c.warn='';c.miss=false;if(k==='start'&&c.start)c.end=addMin(c.start,150);if(c.date)wk=monday(c.date)}save()});
- L.addEventListener('change',e=>{if(e.target.dataset.k==='date'||e.target.dataset.k==='start')renderReview();
-  if(e.target.dataset.k!=='mt')return;const c=S.classes.find(x=>x.id===e.target.closest('.ocard').dataset.id);c.mt=e.target.value;tryMeet(c)});
- L.addEventListener('click',e=>{const card=e.target.closest('.ocard');if(!card)return;const c=S.classes.find(x=>x.id===card.dataset.id);
-  if(e.target.closest('[data-rm]')){S.classes=S.classes.filter(x=>x!==c);delete S.grades[c.id];save();renderReview();return}
-  const dc=e.target.closest('[data-day]');if(dc){const d=dc.dataset.day;c.days=normDays((c.days||'').includes(d)?(c.days||'').replace(d,''):(c.days||'')+d);save();if(c.mt)tryMeet(c);else dc.setAttribute('aria-pressed',c.days.includes(d))}});
- function tryMeet(c){const g=lookupFinal(c.days,c.mt);if(g){c.date=g.date;c.start=g.start;c.end=g.end;c.src=g.how;c.warn='';c.miss=false;wk=monday(g.date)}save();renderReview()}
+ let oDays='';
+ $('oDays').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const d=b.dataset.day;oDays=normDays(oDays.includes(d)?oDays.replace(d,''):oDays+d);b.setAttribute('aria-pressed',oDays.includes(d))});
+ $('oAddBtn').onclick=()=>{const name=$('oName').value.trim();if(!name){$('oName').focus();return}
+  const c={id:uid(),name,date:'',start:'',end:'',loc:'',days:oDays,mt:$('oTime').value};const g=oDays&&c.mt&&lookupFinal(oDays,c.mt);
+  if(g){c.date=g.date;c.start=g.start;c.end=g.end;c.src=g.how}S.classes.push(c);save();renderGrade();renderFinals();
+  $('oName').value='';$('oTime').value='';oDays='';go(3)};
+ addEventListener('sched',()=>{if(ostep===1)renderSems()});
+ if(firstTime)go(1);
  // iPhone: share a syllabus into Finals Bestie from Files, Mail, Canvas, etc.
  async function openShared(url){
   if(!url||!/^file:/i.test(url))return;
