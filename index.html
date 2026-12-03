@@ -270,6 +270,16 @@ body::before{z-index:-2}
 .ofound div{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
 .ofound div span{color:var(--soft);text-align:right}
 
+
+.oin h2{margin:10px 0 2px}
+.ostep{display:grid;gap:10px;text-align:left;padding:16px;border-radius:20px;background:var(--card);border:1.5px solid var(--line)}
+.sh{margin:0;display:flex;align-items:center;gap:10px;font:800 18px Nunito,sans-serif}
+.sh i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--hl);color:#1a1a1a;font-size:15px}
+.ostep select{font:700 16px Nunito,sans-serif;padding:12px;border-radius:14px}
+.ostep .osub{text-align:left}
+.howto{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.howto img{width:100%;height:190px;object-fit:cover;object-position:top;border-radius:14px;border:1px solid var(--line)}
+.ghost{padding:12px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;font:800 15px Nunito,sans-serif;cursor:pointer}
 /* compact week: all 7 days on screen */
 .calwrap{overflow-x:hidden}
 .cal .hd{padding:6px 2px}.cal .hd small{font-size:10.5px}.cal .hd span{font-size:15px}
@@ -316,8 +326,9 @@ body::before{z-index:-2}
 .term{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px;background:var(--card)}
 .term .tacts{display:flex;gap:14px}
 /* class summaries */
-#clsList{display:grid;gap:14px}
-.ccard{border:1.5px solid var(--line);border-radius:20px;padding:14px;background:var(--field);display:grid;gap:10px}
+#clsList{display:grid;gap:16px}
+.clsh{margin:22px 4px 10px}
+.ccard{border:1.5px solid var(--line);border-radius:22px;padding:16px;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 20px rgba(0,0,0,.12);display:grid;gap:10px}
 .ccard .chead{display:flex;gap:8px;align-items:center}
 .ccard .chead input{flex:1;font-weight:800}
 .cfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -362,49 +373,28 @@ body::before{z-index:-2}
 <body>
 <!-- Opening: title fades in, tap, a new kind message each time, then (first time) drop all your syllabi -->
 <div class="intro" id="intro">
- <div class="iscr" id="iTitle"><h1 class="ititle">Finals <span>Bestie</span></h1><p class="itap">tap anywhere</p></div>
+ <div class="iscr" id="iTitle"><h1 class="ititle">Finals <span>Bestie</span></h1></div>
  <div class="iscr imsgs" id="iMsg" hidden><p class="imsg" id="iMsgText"></p></div>
  <div class="iscr ion" id="iOnb" hidden>
   <div class="oin">
-   <div class="osteps"><span data-st="1"></span><span data-st="2"></span><span data-st="3"></span></div>
-   <!-- step 1 -->
-   <div class="ostep" data-step="1">
-    <p class="onum">Step 1 of 3</p>
-    <h2>What semester are your classes in?</h2>
-    <p class="osub">I use it to look up your finals on the Texas State schedule.</p>
-    <div class="semgrid" id="semGrid"></div>
-    <button class="main" data-next disabled id="semNext">Next</button>
+   <h2>Let’s set you up</h2>
+   <div class="ostep"><p class="sh"><i>1</i>Your semester</p>
+    <select id="semSel" aria-label="Semester"></select>
    </div>
-   <!-- step 2 -->
-   <div class="ostep" data-step="2" hidden>
-    <p class="onum">Step 2 of 3</p>
-    <h2>Send me your syllabi</h2>
-    <p class="osub">Open each syllabus in Canvas (or Files or Mail), tap <b>Share</b>, then <b>More</b>, then <b>Finals Bestie</b>.</p>
-    <div class="howto"><figure><img src="img/step-share.jpg" alt="The share menu with More circled"><figcaption>1. Tap <b>More</b></figcaption></figure><figure><img src="img/step-pick.jpg" alt="The app list with Finals Bestie highlighted"><figcaption>2. Pick <b>Finals Bestie</b></figcaption></figure></div>
-    <div class="drop big" id="oDrop" tabindex="0" role="button" aria-label="Pick your syllabi">
-     <strong>Or pick them here</strong><span>PDFs or photos. As many as you want.</span>
-     <input type="file" id="oFile" accept=".pdf,.txt,.md,image/*" multiple hidden>
-    </div>
-    <div class="alt"><button class="link" id="oCam">Scan a paper syllabus</button><input type="file" id="oCamIn" accept="image/*" capture="environment" hidden></div>
+   <div class="ostep"><p class="sh"><i>2</i>Send your syllabi</p>
+    <p class="osub">In Canvas: <b>Share</b> → <b>More</b> → <b>Finals Bestie</b></p>
+    <div class="howto"><img src="img/step-share.jpg" alt="Share menu with More circled"><img src="img/step-pick.jpg" alt="App list with Finals Bestie highlighted"></div>
+    <button class="ghost" id="oDrop">Or pick files</button><input type="file" id="oFile" accept=".pdf,.txt,.md,image/*" multiple hidden>
     <p class="status" id="oStatus" role="status"></p>
     <div id="oFound"></div>
-    <button class="main" data-next>Next</button>
    </div>
-   <!-- step 3 -->
-   <div class="ostep" data-step="3" hidden>
-    <p class="onum">Step 3 of 3</p>
-    <h2>Missing a class?</h2>
-    <p class="osub">Add it by hand. Just the name and when it meets. I’ll find the final.</p>
-    <div class="ocard" id="oAdd">
-     <label>Class name<input id="oName" placeholder="EE 3370 Signals"></label>
-     <div class="meet"><span class="ml">Class meets</span><div class="dchips" id="oDays"></div><input type="time" id="oTime" aria-label="Class start time"></div>
-     <button class="main" id="oAddBtn">Add class</button>
-    </div>
-    <div id="oFound3"></div>
-    <button class="main" id="oDone">Done, show me my finals</button>
+   <div class="ostep"><p class="sh"><i>3</i>Missing a class?</p>
+    <input id="oName" placeholder="Class name">
+    <div class="meet"><div class="dchips" id="oDays"></div><input type="time" id="oTime" aria-label="Class start time"></div>
+    <button class="ghost" id="oAddBtn">Add class</button>
    </div>
-   <button class="link iskip" id="oSkipStep">Skip this step for now</button>
-   <p class="onote">You can always come back later or add classes by hand.</p>
+   <button class="main" id="oDone">Done</button>
+   <button class="link iskip" id="oSkip">Skip for now</button>
   </div>
  </div>
 </div>
@@ -456,12 +446,12 @@ body::before{z-index:-2}
 <div class="wrap">
 <header class="top appbar">
 <button class="ib" id="menuBtn" aria-label="Semesters"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<div class="brand"><img class="logo" src="img/logo.png" alt=""><div><h1>Finals <span class="sw">Bestie</span></h1><p class="lead" id="termLead">Know what you need on your final.</p></div></div>
+<div class="brand"><div><h1>Finals <span class="sw">Bestie</span></h1><p class="lead" id="termLead">Know what you need on your final.</p></div></div>
 <a class="ib" href="#style" id="styleBtn" aria-label="Themes"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 21 9.7C20.5 5.9 16.6 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></a>
 </header>
 <div class="drawer" id="drawer" hidden><div class="dpanel" role="dialog" aria-label="Semesters">
 <h2>Semesters</h2>
-<label>Working on<input id="termName" placeholder="Fall 2026"></label>
+<label>Semester<select id="termName"></select></label>
 <button class="main" id="newTerm">Start a new semester</button>
 <p class="small" style="margin:0">Your current classes get saved below, then you start fresh.</p>
 <h3 style="margin:8px 0 0">Saved semesters</h3>
@@ -473,25 +463,21 @@ body::before{z-index:-2}
 <!-- ================= CLASSES ================= -->
 <div class="view" id="viewClasses">
 <section class="card">
-<p class="ask" style="margin:0 0 4px">Add all your classes here</p>
-<p class="hint" style="margin:0 0 12px">Drop every syllabus you have. Don’t see a class after? Add it by hand.</p>
 <div class="drop big" id="drop" tabindex="0" role="button" aria-label="Drop your syllabus">
 <img class="art dropart" src="img/upload.jpg" alt="">
 <strong>Drop your syllabi</strong>
-<span>PDF, photo or text. Drop a few at once if you want.</span>
+<span>PDF or photo. As many as you want.</span>
 <input type="file" id="file" accept=".pdf,.txt,.md,image/*" multiple hidden>
 </div>
-<div class="alt"><button class="link" id="camBtn">Scan with camera</button><input type="file" id="cam" accept="image/*" capture="environment" hidden><button class="link" id="pasteBtn">Paste text</button><button class="link" id="manualBtn">Add a class by hand</button></div>
+<div class="alt"><button class="link" id="camBtn">Scan with camera</button><input type="file" id="cam" accept="image/*" capture="environment" hidden><button class="link" id="pasteBtn" hidden>Paste text</button><button class="link" id="manualBtn">Add a class by hand</button></div>
 <div id="pasteBox" hidden><textarea id="paste" placeholder="Paste your syllabus here"></textarea><button class="main" id="readPaste" style="margin-top:8px">Read it</button></div>
 <p class="status" id="status" role="status"></p>
 </section>
-<section class="card" id="clsCard" hidden>
-<h2>Your <span class="sw">classes</span></h2>
-<p class="hint" style="margin-top:-4px">Here’s what I found. Check each one against your syllabus.</p>
+<div id="clsCard" hidden>
+<h2 class="clsh">Your <span class="sw">classes</span></h2>
 <div id="clsList"></div>
-<p class="hint" style="margin:12px 0 0;text-align:center">More syllabi to add? Drop them above.</p>
-<a class="main gonext" href="#grade">Next: what do I need on my finals? ›</a>
-</section>
+<a class="main gonext" href="#grade">Next: what do I need? ›</a>
+</div>
 </div>
 
 <div class="view" id="viewGrade">
@@ -963,7 +949,9 @@ async function handleFiles(files,box=drop,cls=null){
    done.push(await readOne({text,image,label:f.name,cls}));
   }catch(err){done.push(`${f.name}: ${err.message||err}`)}
  }
- box?.classList.remove('busy');const bad=done.some(d=>/couldn|no text|wrong|load/i.test(d));status(done.join(' · ')+(done.some(d=>d.startsWith('✓'))?(statusId==='oStatus'?' Check them below.':statusId!=='status'?' It’s on the calendar below.':' Now add your grade now below.'):''),bad&&!done.some(d=>d.startsWith('✓')));
+ box?.classList.remove('busy');
+ if(statusId==='status'||statusId==='oStatus'){const ok=done.filter(d=>d.startsWith('✓')).length,no=done.length-ok;status(ok?`✓ Added ${ok} class${ok===1?'':'es'}.${no?` Couldn’t read ${no}. Add ${no>1?'them':'it'} by hand.`:''}`:`Couldn’t read ${no>1?'those':'that'}. Add ${no>1?'them':'it'} by hand.`,!ok);return}
+ const bad=done.some(d=>/couldn|no text|wrong|load/i.test(d));status(done.join(' · ')+(done.some(d=>d.startsWith('✓'))?(statusId==='oStatus'?' Check them below.':statusId!=='status'?' It’s on the calendar below.':' Now add your grade now below.'):''),bad&&!done.some(d=>d.startsWith('✓')));
 }
 const to24=(h,m,ap)=>{h=Number(h);m=Number(m||0);ap=(ap||'').toLowerCase().replace(/\./g,'');if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`};
 const MONS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -1186,7 +1174,7 @@ const saveTerms=t=>{try{localStorage.setItem(TKEY,JSON.stringify(t))}catch(e){}}
 const termNow=()=>S.termName||(schedTerm()?.term)||'This semester';
 function snapshot(){return{id:uid(),name:termNow(),saved:fd(new Date()),data:JSON.parse(JSON.stringify({classes:S.classes,grades:S.grades,cuts:S.cuts,rem:S.rem}))}}
 function renderTerms(){
- $('termName').value=S.termName||'';$('termName').placeholder=termNow();$('termLead').textContent=S.classes.length?termNow():'Know what you need on your final.';
+ {const y=new Date().getFullYear(),L=[];for(const yy of [y-1,y,y+1])for(const s of ['Spring','Summer','Fall'])L.push(s+' '+yy);const cur=S.semester||S.termName||termNow();if(!L.includes(cur))L.push(cur);$('termName').innerHTML=L.map(s=>`<option ${s===cur?'selected':''}>${esc(s)}</option>`).join('')}$('termLead').textContent=S.classes.length?termNow():'Know what you need on your final.';
  const T=loadTerms();
  $('termList').innerHTML=T.length?T.map(t=>`<div class="term" data-id="${t.id}"><b>${esc(t.name)}</b><span class="small">${t.data.classes.length} classes · saved ${esc(nice(t.saved))}</span><div class="tacts"><button class="link" data-open>Open</button><button class="link" data-rm>Delete</button></div></div>`).join(''):'<p class="small">Nothing saved yet.</p>';
 }
@@ -1194,7 +1182,7 @@ let armNew=0,armDel='';
 $('menuBtn').onclick=()=>{armNew=0;$('newTerm').textContent='Start a new semester';renderTerms();$('drawer').hidden=false};
 $('closeDrawer').onclick=()=>{$('drawer').hidden=true};
 $('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')$('drawer').hidden=true});
-$('termName').oninput=e=>{S.termName=e.target.value.trim();const m=S.termName.match(/^(fall|spring|summer)\s+(20\d\d)$/i);if(m)S.semester=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+' '+m[2];save();$('termLead').textContent=S.classes.length?termNow():'Know what you need on your final.'};
+$('termName').onchange=e=>{S.termName=e.target.value.trim();const m=S.termName.match(/^(fall|spring|summer)\s+(20\d\d)$/i);if(m)S.semester=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+' '+m[2];save();$('termLead').textContent=S.classes.length?termNow():'Know what you need on your final.'};
 $('newTerm').onclick=()=>{
  if(!armNew){armNew=1;$('newTerm').textContent=S.classes.length?`Tap again: save ${termNow()} and start fresh`:'Tap again to start fresh';return}
  const T=loadTerms();if(S.classes.length)T.unshift(snapshot());saveTerms(T);
@@ -1250,43 +1238,28 @@ function renderReview(){
   if(step===0){step=1;let last=-1;try{last=Number(localStorage.getItem('fbCheer'))}catch(e){}
    const i=last>=0?(last+1+Math.floor(Math.random()*(CHEERS.length-1)))%CHEERS.length:Math.floor(Math.random()*CHEERS.length); // a different one every time
    try{localStorage.setItem('fbCheer',i)}catch(e){}
-   $('iMsgText').textContent=CHEERS[i];show('iMsg');t=setTimeout(next,3000)}
+   $('iMsgText').textContent=CHEERS[i];show('iMsg');t=setTimeout(next,2600)}
   else if(step===1){step=2;if(firstTime){show('iOnb');statusId='oStatus'}else close()}
  };
  I.addEventListener('click',()=>{if(step<2)next()});
- t=setTimeout(next,5000); // don't get stuck if nobody taps
- const od=$('oDrop'),of=$('oFile');let ostep=1;
- const SEMS=()=>{const y=new Date().getFullYear(),m=new Date().getMonth(),list=[];
-  const add=(s,yy)=>list.push(s+' '+yy);
-  if(m<=4){add('Spring',y);add('Summer',y);add('Fall',y)}else if(m<=7){add('Summer',y);add('Fall',y);add('Spring',y+1)}else{add('Fall',y);add('Spring',y+1);add('Summer',y+1)}
-  return list};
- const ICON={Fall:'🍂',Spring:'🌸',Summer:'☀️'};
- function renderSems(){$('semGrid').innerHTML=SEMS().map(s=>{const has=SCHED?.terms?.some(t=>t.term===s);return`<button class="sem" data-sem="${s}" aria-pressed="${S.semester===s}"><i>${ICON[s.split(' ')[0]]}</i>${s}<small>${has?'Schedule ready':'Schedule soon'}</small></button>`}).join('');$('semNext').disabled=!S.semester}
- function foundList(){return S.classes.length?`<div class="ofound">${S.classes.map(c=>`<div><b>${esc(shortName(c.name)||c.name||'Class')}</b><span>${c.date?esc(nice(c.date))+(c.start?', '+esc(niceT(c.start)):''):'No date yet'}</span></div>`).join('')}</div>`:''}
- function go(n){ostep=n;document.querySelectorAll('.ostep').forEach(s=>s.hidden=Number(s.dataset.step)!==n);
-  document.querySelectorAll('.osteps span').forEach(s=>s.classList.toggle('on',Number(s.dataset.st)<=n));
-  $('oSkipStep').hidden=n===3;if(n===1)renderSems();if(n===2)$('oFound').innerHTML=foundList();if(n===3){$('oFound3').innerHTML=foundList();$('oDays').innerHTML=[...DORD].map(d=>`<button type="button" class="dchip" data-day="${d}" aria-pressed="false">${DLAB[d]}</button>`).join('')}
-  $('iOnb').scrollTop=0}
- const finish=()=>{S.onb=1;save();location.hash='#classes';close()};
- $('semGrid').addEventListener('click',e=>{const b=e.target.closest('[data-sem]');if(!b)return;S.semester=b.dataset.sem;S.termName=S.semester;save();renderSems();renderTerms?.()});
- $('iOnb').addEventListener('click',e=>{if(e.target.closest('[data-next]'))go(ostep+1)});
- $('oSkipStep').onclick=()=>go(ostep+1);
- $('oDone').onclick=finish;
- async function onbFiles(fs){if(!fs.length)return;if(ostep!==2)go(2);statusId='oStatus';await handleFiles(fs,od);statusId='oStatus';$('oFound').innerHTML=foundList()}
- od.onclick=()=>of.click();od.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();of.click()}};
- ['dragenter','dragover'].forEach(v=>od.addEventListener(v,e=>{e.preventDefault();od.classList.add('on')}));
- od.addEventListener('dragleave',()=>od.classList.remove('on'));
- od.addEventListener('drop',e=>{e.preventDefault();od.classList.remove('on');onbFiles([...e.dataTransfer.files])});
- of.onchange=e=>{onbFiles([...e.target.files]);e.target.value=''};
- $('oCam').onclick=()=>$('oCamIn').click();$('oCamIn').onchange=e=>{onbFiles([...e.target.files]);e.target.value=''};
+ t=setTimeout(next,1800); // plays by itself; tapping just skips ahead
+ const od=$('oDrop'),of=$('oFile');
+ const SEMS=()=>{const y=new Date().getFullYear(),m=new Date().getMonth(),L=[];
+  if(m<=4)L.push('Spring '+y,'Summer '+y,'Fall '+y);else if(m<=7)L.push('Summer '+y,'Fall '+y,'Spring '+(y+1));else L.push('Fall '+y,'Spring '+(y+1),'Summer '+(y+1));return L};
+ function fillSems(sel){const cur=S.semester||SEMS()[0];sel.innerHTML=SEMS().map(s=>`<option ${s===cur?'selected':''}>${s}</option>`).join('')}
+ function foundList(){$('oFound').innerHTML=S.classes.length?`<div class="ofound">${S.classes.map(c=>`<div><b>${esc(shortName(c.name)||c.name||'Class')}</b><span>${c.date?esc(nice(c.date)):'No date yet'}</span></div>`).join('')}</div>`:''}
+ const finish=()=>{S.semester=$('semSel').value;S.termName=S.semester;S.onb=1;save();location.hash='#classes';close();renderTerms()};
+ fillSems($('semSel'));$('semSel').onchange=e=>{S.semester=e.target.value;S.termName=S.semester;save()};
+ $('oDays').innerHTML=[...DORD].map(d=>`<button type="button" class="dchip" data-day="${d}" aria-pressed="false">${DLAB[d]}</button>`).join('');
+ $('oDone').onclick=$('oSkip').onclick=finish;
+ async function onbFiles(fs){if(!fs.length)return;S.semester=$('semSel').value;statusId='oStatus';await handleFiles(fs,od);statusId='oStatus';foundList()}
+ od.onclick=()=>of.click();of.onchange=e=>{onbFiles([...e.target.files]);e.target.value=''};
  let oDays='';
  $('oDays').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const d=b.dataset.day;oDays=normDays(oDays.includes(d)?oDays.replace(d,''):oDays+d);b.setAttribute('aria-pressed',oDays.includes(d))});
- $('oAddBtn').onclick=()=>{const name=$('oName').value.trim();if(!name){$('oName').focus();return}
+ $('oAddBtn').onclick=()=>{const name=$('oName').value.trim();if(!name){$('oName').focus();return}S.semester=$('semSel').value;
   const c={id:uid(),name,date:'',start:'',end:'',loc:'',days:oDays,mt:$('oTime').value};const g=oDays&&c.mt&&lookupFinal(oDays,c.mt);
   if(g){c.date=g.date;c.start=g.start;c.end=g.end;c.src=g.how}S.classes.push(c);save();renderGrade();renderFinals();
-  $('oName').value='';$('oTime').value='';oDays='';go(3)};
- addEventListener('sched',()=>{if(ostep===1)renderSems()});
- if(firstTime)go(1);
+  $('oName').value='';$('oTime').value='';oDays='';$('oDays').querySelectorAll('.dchip').forEach(x=>x.setAttribute('aria-pressed','false'));foundList()};
  // iPhone: share a syllabus into Finals Bestie from Files, Mail, Canvas, etc.
  async function openShared(url){
   if(!url||!/^file:/i.test(url))return;
@@ -1295,7 +1268,7 @@ function renderReview(){
    const name=decodeURIComponent(url.split('/').pop()||'syllabus'),ext=(name.split('.').pop()||'').toLowerCase();
    const type=ext==='pdf'?'application/pdf':['png','jpg','jpeg','heic','webp','gif'].includes(ext)?'image/'+(ext==='jpg'?'jpeg':ext):'text/plain';
    const file=new File([Uint8Array.from(atob(typeof data==='string'?data:''),ch=>ch.charCodeAt(0))],name,{type});
-   if(!I.hidden&&firstTime){clearTimeout(t);step=2;show('iOnb');return onbFiles([file])}
+   if(!I.hidden&&firstTime){clearTimeout(t);step=2;show('iOnb');statusId='oStatus';return onbFiles([file])}
    if(!I.hidden){clearTimeout(t);step=2;close()}
    location.hash='';statusId='status';handleFiles([file],drop);
   }catch(e){statusId='status';status('Couldn’t open that file. Try dropping it in instead.',true)}
